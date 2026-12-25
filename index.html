@@ -1790,14 +1790,14 @@ function carItems(out,id,x,y,z,th,o){const c=CAR[id],m=M4.rigid(mat(),x-Cam.x,y+
 // ===== 09 game rules: driving, traffic, near misses, battery, skills =====
 const STATS={ // m/s. v0 starting pace, vm top pace, lat sideways speed, drain battery use, mul score bonus
  pipit:{v0:21,vm:41,acc:7.5,lat:9.4,grip:9,drain:1,mul:1,hw:.79,price:0,skill:'klakson'},
- bebek:{v0:21,vm:43,acc:7,lat:9,grip:8.6,drain:.95,mul:1.1,hw:.81,price:90,skill:'magnet'},
- todak:{v0:24,vm:49,acc:10,lat:10.8,grip:10,drain:.92,mul:1.25,hw:.85,price:150,skill:'ngebut'},
- singalaut:{v0:24,vm:50,acc:10.5,lat:10.6,grip:10,drain:.92,mul:1.25,hw:.87,price:200,skill:'slowmo'},
- gajah:{v0:23,vm:48,acc:8.5,lat:9.4,grip:9,drain:.88,mul:1.3,hw:.92,price:250,skill:'gempa'},
- badak:{v0:23,vm:47,acc:8,lat:9.2,grip:8.8,drain:.95,mul:1.3,hw:.91,price:300,skill:'kulit',fill:.65},
- merak:{v0:25,vm:55,acc:12,lat:12,grip:11.5,drain:.86,mul:1.6,hw:.88,price:550,skill:'crab'},
- kudanil:{v0:24,vm:51,acc:9.5,lat:9.8,grip:9.4,drain:.9,mul:1.7,hw:.92,price:800,skill:'ombak',amfibi:1},
- belalang:{v0:27,vm:61,acc:14,lat:13,grip:12.5,drain:.95,mul:2.2,hw:.92,price:1200,skill:'lompat'}};
+ bebek:{v0:21,vm:43,acc:7,lat:9,grip:8.6,drain:.95,mul:1.15,hw:.81,price:120,skill:'magnet'},
+ todak:{v0:24,vm:49,acc:10,lat:10.8,grip:10,drain:.92,mul:1.3,hw:.85,price:260,skill:'ngebut'},
+ singalaut:{v0:24,vm:50,acc:10.5,lat:10.6,grip:10,drain:.92,mul:1.45,hw:.87,price:420,skill:'slowmo'},
+ gajah:{v0:23,vm:48,acc:8.5,lat:9.4,grip:9,drain:.88,mul:1.6,hw:.92,price:600,skill:'gempa'},
+ badak:{v0:23,vm:47,acc:8,lat:9.2,grip:8.8,drain:.95,mul:1.75,hw:.91,price:800,skill:'kulit',fill:.65},
+ merak:{v0:25,vm:55,acc:12,lat:12,grip:11.5,drain:.86,mul:1.9,hw:.88,price:1100,skill:'crab'},
+ kudanil:{v0:24,vm:51,acc:9.5,lat:9.8,grip:9.4,drain:.9,mul:2.05,hw:.92,price:1500,skill:'ombak',amfibi:1},
+ belalang:{v0:27,vm:61,acc:14,lat:13,grip:12.5,drain:.95,mul:2.2,hw:.92,price:2000,skill:'lompat'}};
 const SKILLS={
  klakson:{name:'Klakson',cost:1,say:'MINGGIR!',desc:'Tin tin! Semua yang di depan lo minggir.'},
  magnet:{name:'Magnet',cost:1,say:'SINI SEMUA!',desc:'6 detik SPK pada nyamperin lo, dihitung dobel.'},
