@@ -1792,7 +1792,7 @@ const STATS={ // m/s. v0 starting pace, vm top pace, lat sideways speed, drain b
  pipit:{v0:21,vm:41,acc:7.5,lat:9.4,grip:9,drain:1,mul:1,hw:.79,price:0,skill:'klakson'},
  bebek:{v0:21,vm:43,acc:7,lat:9,grip:8.6,drain:.95,mul:1.15,hw:.81,price:120,skill:'magnet'},
  todak:{v0:24,vm:49,acc:10,lat:10.8,grip:10,drain:.92,mul:1.3,hw:.85,price:260,skill:'ngebut'},
- singalaut:{v0:24,vm:50,acc:10.5,lat:15.9,grip:15,drain:.92,mul:1.45,hw:.87,price:420,skill:'slowmo'},
+ singalaut:{v0:24,vm:50,acc:10.5,lat:10.6,grip:10,drain:.92,mul:1.45,hw:.87,price:420,skill:'slowmo'},
  gajah:{v0:23,vm:48,acc:8.5,lat:9.4,grip:9,drain:.88,mul:1.6,hw:.92,price:600,skill:'gempa'},
  badak:{v0:23,vm:47,acc:8,lat:9.2,grip:8.8,drain:.95,mul:1.75,hw:.91,price:800,skill:'kulit',fill:.65},
  merak:{v0:25,vm:55,acc:12,lat:12,grip:11.5,drain:.86,mul:1.9,hw:.88,price:1100,skill:'crab'},
@@ -1803,13 +1803,13 @@ const SKILLS={
  magnet:{name:'Magnet',cost:1,say:'SINI SEMUA!',desc:'6 detik SPK pada nyamperin lo, dihitung dobel.'},
  ngebut:{name:'Ngebut',cost:1,say:'NGEBUT!',desc:'3 detik kebal tabrakan. Yang kesenggol mental.'},
  kulit:{name:'Kulit badak',cost:1,say:'MAKIN TEBEL!',desc:'Dari awal kebal sekali nabrak. Skill penuh nambah satu lagi.'},
- slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'4 detik semua melambat, setir lo tetep lincah. Nyelip dihitung dobel.'},
+ slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'4 detik semua melambat, lo malah ngebut 1,5x. Nyelip dihitung dobel.'},
  gempa:{name:'Gempa',cost:1,say:'GEMPA!',desc:'Suspensi ngehentak, yang di depan loncat semua. Lo lewat di bawahnya.'},
  crab:{name:'Crab walk',cost:1/3,say:'CRAB WALK',desc:'Geser satu lajur ke kiri atau kanan. Yang kesenggol mental, lo kebal 2 detik. Muat 3 kali.'},
  ombak:{name:'Ombak',cost:1,say:'AWAS ROB!',desc:'Ombak nyapu semua lajur. Lubang sama genangan nggak ngaruh.'},
  lompat:{name:'Lompat',cost:1/2,say:'HUP!',desc:'Loncatin traffic. Nginjek atap malah mental lagi. Muat 2 kali.'}};
 const SHIELDS=2; // most crashes a thick skin can hold at once
-const SLOWT=4,QUAKET=3.4; // seconds of slow motion, and how long the ground keeps kicking
+const SLOWT=4,SLOWV=.5,QUAKET=3.4; // seconds of slow motion, how much faster the car itself goes in it, and how long the ground keeps kicking
 const CRABT=2;   // seconds you stay untouchable after a crab walk
 const Input={l:0,r:0,brake:0,last:0,axis:0,tb:0,bb:0}; // tb: touch brake (button or arrow), bb: brake button held
 let R=null,GT=0,timeScale=1;
@@ -1817,7 +1817,7 @@ const Ev={list:[],push(t,d){this.list.push([t,d])}};          // drained by HUD 
 
 // d0: distance into the day the run starts at, so every starting point can have its own light
 function newRun(car,s=40,demo=false,seed=(Math.random()*1e9)|0,d0=40){
-  R={car,demo,s,s0:s,md:d0-s,az0:headingAt(s),shield:STATS[car].skill==='kulit'&&!demo?1:0,air:0,magnet:0,wave:null,jumps:0,x:-3.3,v:demo?26:13,vx:0,yaw:0,roll:0,pitch:0,hop:0,hv:0,spin:0,steer:0,dist:0,score:0,spk:0,mult:1,multT:0,near:0,bestMult:1,batt:100,skill:demo?1:.5,boost:0,inv:0,crab:null,crabT:0,slowmo:0,sm:1,quake:null,cracks:[],planes:[],horn:0,
+  R={car,demo,s,s0:s,md:d0-s,az0:headingAt(s),shield:STATS[car].skill==='kulit'&&!demo?1:0,air:0,magnet:0,wave:null,jumps:0,x:-3.3,v:demo?26:13,vx:0,yaw:0,roll:0,pitch:0,hop:0,hv:0,spin:0,steer:0,dist:0,score:0,spk:0,mult:1,multT:0,near:0,bestMult:1,batt:100,skill:demo?1:.5,boost:0,inv:0,crab:null,crabT:0,slowmo:0,sm:1,sf:1,quake:null,cracks:[],planes:[],horn:0,
     busT:0,lap:0,zone:null,t:0,vmax:0,over:null,overT:0,rng:RNG(seed),cars:[],opp:[],things:[],parts:[],nextRow:s+(demo?45:120),nextEv:s+880,nextSpk:s+70,nextPlug:s+430,nextHole:s+500,nextBus:s+210,nextOpp:s-20,free:1,shake:0,slow:0,lastNear:-9,lastSide:0,train:null,wetIn:false,scrape:0,hitlag:0};
   if(!demo&&Save.far>400)thing('rec',s+Save.far,0);
   World.reset(s);moodAt(s+R.md,R.az0);Ev.list.length=0;camReset();return R}
@@ -1960,11 +1960,11 @@ function updatePlayer(dt){const st=STATS[R.car],car=CAR[R.car],D=DIFF();R.t+=dt;
   const auto=R.demo||R.auto;if(auto)bot(dt);
   const alive=!R.over;let steer=alive&&R.batt>0||alive&&R.v>3?clamp((auto?R.botSteer:(Input.r?1:0)-(Input.l?1:0)+Input.axis),-1,1):0;const brake=alive&&(auto?R.botBrake:Input.brake||Input.tb);
   // speed
-  const pace=st.v0+(st.vm-st.v0)*(1-Math.exp(-R.dist/2600));let tv=R.batt>0&&alive?pace:0;if(R.boost>0){R.boost-=dt;tv=pace+18;if(R.boost<=0){R.ram=.35;Ev.push('boostEnd')}}R.ram=max(0,(R.ram||0)-dt);if(R.wetIn)tv*=.74;
+  const sf=1+SLOWV*(1-R.sm)/.58;R.v*=sf/R.sf;R.sf=sf;const pace=sf*(st.v0+(st.vm-st.v0)*(1-Math.exp(-R.dist/2600)));let tv=R.batt>0&&alive?pace:0;if(R.boost>0){R.boost-=dt;tv=pace+18;if(R.boost<=0){R.ram=.35;Ev.push('boostEnd')}}R.ram=max(0,(R.ram||0)-dt);if(R.wetIn)tv*=.74;
   if(R.over==='crash'||R.over==='cabut')R.v=max(0,R.v-(R.v*1.6+3)*dt);
   else if(R.batt<=0){R.v=max(0,R.v-6.5*dt);if(R.v<.4&&!R.over){R.over='mogok';R.overT=0;Ev.push('mogok')}}
   else if(brake){R.v=max(10,R.v-25*dt);R.batt=min(100,R.batt+(R.v>10.5?5.5:0)*dt);R.regen=.15}
-  else R.v+=clamp(tv-R.v,-12*dt,(R.boost>0?34:st.acc)*dt);
+  else R.v+=clamp(tv-R.v,-12*dt,(R.boost>0?34:st.acc*sf)*dt);
   R.braking=brake?1:0;R.regen=max(0,(R.regen||0)-dt);
   if(alive)R.batt=max(0,R.batt-(1.08+R.v*.017)*st.drain*dt*(R.demo?.2:1));
   R.vmax=max(R.vmax,R.v);
@@ -2135,7 +2135,7 @@ function drawRun(dt){fxReset();_it.length=0;const e=ENV,night=e.night,ph=R.s*.05
   if(e.rain>.05){const n=floor(110*e.rain),v=R.v;Scene.rain=Scene.rain||Array.from({length:110},()=>[Math.random()*2-1,Math.random(),Math.random()]);for(let i=0;i<n;i++){const d=Scene.rain[i];d[1]-=dt*(1.5+(i%5)*.12);d[2]-=dt*v*.035;if(d[1]<0){d[1]+=1;d[0]=Math.random()*2-1}if(d[2]<0)d[2]+=1;
       const z=3+d[2]*22,x=d[0]*z*max(Cam.tx,.6)*1.1,yy=(d[1]*2-1)*z*Cam.ty*1.1,l=.55+v*.012,w=.012+z*.0011,P=(a,b,c)=>[Cam.r[0]*a+Cam.u[0]*b+Cam.f[0]*c,Cam.r[1]*a+Cam.u[1]*b+Cam.f[1]*c,-(Cam.r[2]*a+Cam.u[2]*b+Cam.f[2]*c)],z2=z+v*.022;
       FX.add.quad(P(x-w,yy,z),P(x+w,yy,z),P(x+w,yy+l,z2),P(x-w,yy+l,z2),TILES.lamp.r,0,0,1,1,0x9fc4e8,2,2,70)}}
-  if(R.boost>0&&!CamS.calm)for(let i=0;i<26;i++){const a=Math.random()*TAU,z=5+Math.random()*16,r=(1.9+Math.random()*1.6)*z*.32+1.2,x=Math.cos(a)*r,yy=Math.sin(a)*r*.8,P=(a,b,c)=>[Cam.r[0]*a+Cam.u[0]*b+Cam.f[0]*c,Cam.r[1]*a+Cam.u[1]*b+Cam.f[1]*c,-(Cam.r[2]*a+Cam.u[2]*b+Cam.f[2]*c)];FX.add.quad(P(x-.02,yy,z),P(x+.02,yy,z),P(x+.03,yy,z+5),P(x-.03,yy,z+5),TILES.lamp.r,0,0,1,1,0xbfe0ff,2,2,90)}
+  if((R.boost>0||R.slowmo>0)&&!CamS.calm)for(let i=0;i<(R.boost>0?26:16);i++){const a=Math.random()*TAU,z=5+Math.random()*16,r=(1.9+Math.random()*1.6)*z*.32+1.2,x=Math.cos(a)*r,yy=Math.sin(a)*r*.8,P=(a,b,c)=>[Cam.r[0]*a+Cam.u[0]*b+Cam.f[0]*c,Cam.r[1]*a+Cam.u[1]*b+Cam.f[1]*c,-(Cam.r[2]*a+Cam.u[2]*b+Cam.f[2]*c)];FX.add.quad(P(x-.02,yy,z),P(x+.02,yy,z),P(x+.03,yy,z+5),P(x-.03,yy,z+5),TILES.lamp.r,0,0,1,1,0xbfe0ff,2,2,90)}
   const hx=Math.sin(p.th),hz=-Math.cos(p.th);
   Scene.draw({s:R.s,items:_it,head:{p:[p.x+hx*2-Cam.x,y+.7-Cam.y,p.z+hz*2-Cam.z],d:[hx,-.03+p.sl,hz],k:1}})}
 
