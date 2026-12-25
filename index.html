@@ -1803,7 +1803,7 @@ const SKILLS={
  magnet:{name:'Magnet',cost:1,say:'SINI SEMUA!',desc:'6 detik SPK pada nyamperin lo, dihitung dobel.'},
  ngebut:{name:'Ngebut',cost:1,say:'NGEBUT!',desc:'3 detik kebal tabrakan. Yang kesenggol mental.'},
  kulit:{name:'Kulit badak',cost:1,say:'MAKIN TEBEL!',desc:'Dari awal kebal sekali nabrak. Skill penuh nambah satu lagi.'},
- slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'4 detik semua melambat, lo malah ngebut 1,5x. Nyelip dihitung dobel.'},
+ slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'4 detik semua melambat, lo malah 1,5x lebih kenceng dan lincah. Nyelip dihitung dobel.'},
  gempa:{name:'Gempa',cost:1,say:'GEMPA!',desc:'Suspensi ngehentak, yang di depan loncat semua. Lo lewat di bawahnya.'},
  crab:{name:'Crab walk',cost:1/3,say:'CRAB WALK',desc:'Geser satu lajur ke kiri atau kanan. Yang kesenggol mental, lo kebal 2 detik. Muat 3 kali.'},
  ombak:{name:'Ombak',cost:1,say:'AWAS ROB!',desc:'Ombak nyapu semua lajur. Lubang sama genangan nggak ngaruh.'},
@@ -1971,7 +1971,7 @@ function updatePlayer(dt){const st=STATS[R.car],car=CAR[R.car],D=DIFF();R.t+=dt;
   // sideways
   const k=curvAt(R.s);
   if(R.crab){const c=R.crab;c.t+=dt/.17;R.x=lerp(c.from,c.to,smooth(min(1,c.t)));R.vx=0;if(Math.random()<.8)smoke(R.s-1.6,R.x-c.d*.8,.8);if(c.t>=1)R.crab=null}
-  else{const lk=1/lerp(1,R.sm,.82),lat=lk*st.lat*(.72+.28*inv(14,40,R.v))*inv(0,8,R.v),g=lk*st.grip*(R.wetIn?.3:1-.22*ENV.wet)*(R.boost>0?1.25:1);R.vx=damp(R.vx,steer*lat*(R.boost>0?1.15:1),g,dt);R.x+=(R.vx-(alive?k*R.v*R.v*.15:0))*dt}
+  else{const lk=sf/lerp(1,R.sm,.82),lat=lk*st.lat*(.72+.28*inv(14,40,R.v))*inv(0,8,R.v),g=lk*st.grip*(R.wetIn?.3:1-.22*ENV.wet)*(R.boost>0?1.25:1);R.vx=damp(R.vx,steer*lat*(R.boost>0?1.15:1),g,dt);R.x+=(R.vx-(alive?k*R.v*R.v*.15:0))*dt}
   const [xl,xr]=edges();R.scrape=max(0,R.scrape-dt);
   if(R.x<xl||R.x>xr){const sd=R.x<xl?-1:1;R.x=clamp(R.x,xl,xr);if(R.v>12&&alive){R.v-=9*dt;R.shake=max(R.shake,.12);if(R.scrape<=0){Ev.push('scrape');dropMult()}R.scrape=.18;const o=Path.pt(R.s+Math.random()*2,R.x+sd*.95,{});for(let i=0;i<2;i++)part({x:o.x,y:o.y+.4,z:o.z,vx:-sd*Math.cos(o.th)*3+Math.sin(o.th)*R.v*.5,vy:1+Math.random()*3,vz:-sd*Math.sin(o.th)*3-Math.cos(o.th)*R.v*.5,life:.25+Math.random()*.2,size:.12,tile:'spark',g:12,solid:1})}R.vx*=.4}
   // the kerb in front of the busway
