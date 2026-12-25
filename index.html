@@ -1879,7 +1879,7 @@ const ST={ // f font, s scale, c colours top to bottom, o outline, sh slant
  mint:{f:'L',s:1,c:[0xffffff,0x6affb0],o:0x06301e},
  amber:{f:'L',s:1,c:[0xffb02a,0xffa21f]},amberS:{f:'S',s:1,c:[0xffa21f,0xffa21f]},
  m2:{f:'L',s:2,c:[0xffffff,0x9fe8ff],o:0x10203a,sh:.22},m4:{f:'L',s:2,c:[0xffffff,0xffd23a],o:0x3a1c06,sh:.22},m7:{f:'L',s:2,c:[0xffe27a,0xff4a3a],o:0x3a0612,sh:.22},
- pop:{f:'L',s:1,c:[0xffffff,0xffd84a],o:0x2a1236,sh:.22},pop2:{f:'L',s:2,c:[0xfff4b0,0xff7a3a],o:0x3a0a22,sh:.22},popb:{f:'L',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a,sh:.22}};
+ pop:{f:'L',s:1,c:[0xffffff,0xffd84a],o:0x2a1236,sh:.22},pop2:{f:'L',s:2,c:[0xfff4b0,0xff7a3a],o:0x3a0a22,sh:.22},cmb:{f:'L',s:1,c:[0xffe88a,0xff6a30],o:0x3a0a22,sh:.22},popb:{f:'L',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a,sh:.22}};
 for(const k in ST)ST[k].id=k;
 function glyph(ch,st){const key=st.id+ch;let c=HUD.gl.get(key);if(c)return c;const F=FONTS[st.f],g=F[ch]||F[ch.toUpperCase()]||F['?'],s=st.s,h=(g.length-1)*s,w=g[0]*s,o=st.o!==undefined?(s>1?2:1):0,sk=st.sh?Math.ceil(h*st.sh):0;
   c=document.createElement('canvas');c.width=w+o*2+sk;c.height=h+o*2;const x=c.getContext('2d');
@@ -1897,10 +1897,10 @@ const tiny=()=>HUD.touch||G.h>G.w; // phones, and any window that is taller than
 const popY=p=>p.y+p.vy*(1-Math.pow(1-min(1,p.t/p.life*1.4),2));
 function pop(text,st,o={}){const p={text,st,t:0,life:o.life||.95,x:o.x,y:o.y,vy:o.vy??-26};
   if(tiny()&&!o.big){p.vy*=.35;p.life*=.85;const w=tw(text,st);for(let k=0;k<4;k++){const q=HUD.pops.find(q=>!q.big&&abs(popY(q)-p.y)<11&&abs(q.x-p.x)<(tw(q.text,q.st)+w)/2+2);if(!q)break;p.y=popY(q)+12}}
-  if(o.big)p.big=1;HUD.pops.push(p);if(HUD.pops.length>(tiny()?5:7))HUD.pops.shift()}
-// a full-size cheer on a big screen; on a phone it sits quietly next to the multiplier
-function cheer(t){if(tiny())HUD.cheer={t:1.3,s:t};else pop(t,ST.pop2,{x:G.w/2,y:G.h*.40,life:1.2,big:1})}
-function hudReset(){HUD.pops=[];HUD.queue=[];HUD.notes=[];HUD.vms=null;HUD.score=0;HUD.flash=0;HUD.hint=null;HUD.spkT=0;HUD.cheer=null}
+  if(o.big){p.big=1;p.kick=o.kick;HUD.pops=HUD.pops.filter(q=>!(q.kick&&p.kick))}HUD.pops.push(p);if(HUD.pops.length>(tiny()?5:7))HUD.pops.shift()}
+// the combo shout stays in the middle. On a phone it is half the size and sits just above the horizon, clear of the cars ahead
+function cheer(t){const m=tiny();pop(t,m?ST.cmb:ST.pop2,{x:G.w/2,y:G.h*(G.h>G.w?.335:m?.27:.40),life:1.2,vy:m?-5:-26,big:1,kick:m})}
+function hudReset(){HUD.pops=[];HUD.queue=[];HUD.notes=[];HUD.vms=null;HUD.score=0;HUD.flash=0;HUD.hint=null;HUD.spkT=0}
 function battery(g,x,y,w,p){const h=13,c=p>50?[0x9dffc0,0x22c46a]:p>22?[0xffe98a,0xf0a81c]:[0xff9a8a,0xe0281c],low=p<=22&&(GT*3%1)<.45;
   g.fillStyle='#1b1030';g.fillRect(x-2,y-2,w+7,h+4);g.fillStyle=low?'#ff5a4a':'#f4f2ea';g.fillRect(x-1,y-1,w+2,h+2);g.fillRect(x+w+1,y+3,3,h-6);g.fillStyle='#1b1030';g.fillRect(x,y,w,h);
   const n=10,sw=(w-2)/n,f=p/100*n;for(let i=0;i<n;i++){const k=clamp(f-i,0,1);if(k<=0)break;const X=Math.round(x+1+i*sw),W2=Math.round(x+1+(i+1)*sw)-X-1;for(let j=0;j<h-2;j++){g.fillStyle=css(cmix(c[0],c[1],j/(h-3)));g.fillRect(X,y+1+j,max(1,Math.round(W2*k)),1)}}
@@ -1918,7 +1918,7 @@ function hudFrame(dt,state){const g=HUD.g,W=G.w,H=G.h;if(!g)return;g.clearRect(0
   dt2(g,'SKOR',L,Tp,ST.lab);const ex=dt2(g,ribu(HUD.score),L,Tp+10,ST.score);
   const beat=Save.best>0&&R.score>Save.best;dt2(g,beat?'REKOR BARU':Save.best?'TERBAIK '+ribu(Save.best):'',L,Tp+33,beat?ST.lab:ST.txt);
   // multiplier with its fuse
-  if(R.mult>1){const ms=R.mult>=7?ST.m7:R.mult>=4?ST.m4:ST.m2,y=Tp+45,pu=R.multT>3.35&&!CamS.calm?1:0;const x2=dt2(g,'×'+R.mult,L,y-pu*2,ms);const w=46,k=clamp(R.multT/3.6,0,1);g.fillStyle='#1b1030';g.fillRect(L-1,y+24,w+2,5);g.fillStyle=css(ms.c[1]);g.fillRect(L,y+25,Math.round(w*k),3);if(HUD.cheer){HUD.cheer.t-=dt;if(HUD.cheer.t<=0)HUD.cheer=null;else if((GT*7%1)<.7)dt2(g,HUD.cheer.s,x2+5,y+7,ST.lab)}}
+  if(R.mult>1){const ms=R.mult>=7?ST.m7:R.mult>=4?ST.m4:ST.m2,y=Tp+45,pu=R.multT>3.35&&!CamS.calm?1:0;const x2=dt2(g,'×'+R.mult,L,y-pu*2,ms);const w=46,k=clamp(R.multT/3.6,0,1);g.fillStyle='#1b1030';g.fillRect(L-1,y+24,w+2,5);g.fillStyle=css(ms.c[1]);g.fillRect(L,y+25,Math.round(w*k),3)}
   // right block: SPK and the clock. The pause button (DOM) sits in the corner
   const px=Rt-(HUD.corner||0);HUD.spkT=max(0,HUD.spkT-dt);const by=HUD.spkT>0&&!CamS.calm?-2:0;{const s=String(R.spk),w=tw(s,ST.mid);dt2(g,s,px,Tp+3+by,ST.mid,'r');g.drawImage(HUD.spk,px-w-17,Tp-1+by)}
   dt2(g,clockAt(R.s+R.md),px,Tp+20,ST.txt,'r');dt2(g,(R.dist/1000).toFixed(1).replace('.',',')+' KM',px,Tp+31,ST.txt,'r');
@@ -1947,7 +1947,7 @@ function hudFrame(dt,state){const g=HUD.g,W=G.w,H=G.h;if(!g)return;g.clearRect(0
   // hints for a first run
   if(HUD.hint){const h=HUD.hint;h.t+=dt;const w=max(...h.l.map(t=>tw(t,ST.txt)))+16,hh=h.l.length*11+9,x=floor(cx-w/2),y=floor(vy+(por?42:44));g.fillStyle='#ffd84a';g.fillRect(x-1,y-1,w+2,hh+2);g.fillStyle='#1b1030';g.fillRect(x,y,w,hh);h.l.forEach((t,i)=>dt2(g,t,cx,y+6+i*11,ST.txt,'c'));if(h.t>h.d)HUD.hint=null}
   // popups
-  for(const p of HUD.pops){p.t+=dt;const k=p.t/p.life;if(k>.75&&(GT*18%1)<.45)continue;const y=popY(p),w=tw(p.text,p.st);dt2(g,p.text,clamp(p.x-w/2,4+S.l,W-4-S.r-w),y,p.st)}HUD.pops=HUD.pops.filter(p=>p.t<p.life);
+  for(const p of HUD.pops){p.t+=dt;const k=p.t/p.life;if(k>.75&&(GT*18%1)<.45)continue;const y=popY(p)-(p.kick?7*Math.abs(Math.cos(min(1,p.t/.34)*Math.PI*1.5))*(1-min(1,p.t/.34)):0),st=p.kick&&p.t<.36&&(p.t*14%1)<.5?ST.pop:p.st,w=tw(p.text,p.st);dt2(g,p.text,clamp(p.x-w/2,4+S.l,W-4-S.r-w),y,st)}HUD.pops=HUD.pops.filter(p=>p.t<p.life);
   if(HUD.flash>0){g.globalAlpha=min(1,HUD.flash);g.fillStyle=HUD.flashC;g.fillRect(0,0,W,H);g.globalAlpha=1;HUD.flash-=dt*3.4}}
 const flash=(k,c='#fff')=>{if(!CamS.calm){HUD.flash=k;HUD.flashC=c}};
 function hint(key,lines,d=3.4){if(Save.seen[key]||HUD.hint)return false;Save.seen[key]=1;HUD.hint={l:lines,d,t:0};return true}
@@ -2179,7 +2179,7 @@ function resize(){const app=$('app'),r=app.getBoundingClientRect(),dpr=min(windo
 function garageFit(){const v=document.querySelector('#garage .view').getBoundingClientRect(),a=$('app').getBoundingClientRect();if(!v.width||!a.width)return;Gar.ox=((v.left+v.width/2-a.left)/a.width)*2-1;Gar.oy=1-((v.top+v.height/2-a.top)/a.height)*2;Gar.fw=v.width/a.width;Gar.fh=v.height/a.height}
 const WOY=['WOY!','BUSET','KAGET GUE','SANTAI DONG','NGEBUT AMAT','EH EH EH','SABAR NAPA','HATI-HATI BANG','MEPET AMAT'];
 function drain(){for(const [t,d] of Ev.list){if(R.demo)continue;const c=()=>{const o=Path.pt(R.s,R.x,{}),q=project(o.x,o.y+1.6,o.z)||[G.w/2,G.h*.6];return tiny()?[q[0],q[1]+(G.h>G.w?30:22)]:q};
-    if(t==='near'){const q=c();if(tiny()){const x=q[0]+d.side*G.w*.21;if(d.sand||d.tight||d.dbl)pop(d.sand?'SEPIT!':d.tight?'TIPIS!':'×2',ST.lab,{x,y:q[1]-21});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-11})}else{const x=q[0]+d.side*G.w*.10;pop(d.sand?'SEPIT!':d.tight?'TIPIS BANGET!':'NYELIP',d.sand||d.tight?ST.pop:ST.popb,{x,y:q[1]-14});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-2})}Sfx.near(d.mult,d.tight);if(!CamS.calm)CamS.fov+=d.tight?3.5:1.8;if(Math.random()<(tiny()?HUD.pops.length>2?0:.18:.34)){const v=d.c,o2=Path.pt(v.s+1.5,v.x,{}),w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z);if(w)pop(WOY[floor(Math.random()*WOY.length)],ST.txt,{x:clamp(w[0],24,G.w-24),y:clamp(w[1],G.h*.38,G.h*.72),life:.9,vy:-12});setTimeout(()=>Sfx.tin(.9+Math.random()*.4),90)}if(d.mult===5||d.mult===10)cheer(tiny()?'COMBO!':'COMBO ×'+d.mult);hint('nyelip',['NYELIP TIPIS BIKIN SKOR','KALI LIPAT DAN ISI SKILL'],3.6)}
+    if(t==='near'){const q=c();if(tiny()){const x=q[0]+d.side*G.w*.21;if(d.sand||d.tight||d.dbl)pop(d.sand?'SEPIT!':d.tight?'TIPIS!':'×2',ST.lab,{x,y:q[1]-21});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-11})}else{const x=q[0]+d.side*G.w*.10;pop(d.sand?'SEPIT!':d.tight?'TIPIS BANGET!':'NYELIP',d.sand||d.tight?ST.pop:ST.popb,{x,y:q[1]-14});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-2})}Sfx.near(d.mult,d.tight);if(!CamS.calm)CamS.fov+=d.tight?3.5:1.8;if(Math.random()<(tiny()?HUD.pops.length>2?0:.18:.34)){const v=d.c,o2=Path.pt(v.s+1.5,v.x,{}),w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z);if(w)pop(WOY[floor(Math.random()*WOY.length)],ST.txt,{x:clamp(w[0],24,G.w-24),y:clamp(w[1],G.h*.38,G.h*.72),life:.9,vy:-12});setTimeout(()=>Sfx.tin(.9+Math.random()*.4),90)}if(d.mult===5||d.mult===10)cheer('COMBO ×'+d.mult);hint('nyelip',['NYELIP TIPIS BIKIN SKOR','KALI LIPAT DAN ISI SKILL'],3.6)}
     else if(t==='spk'){HUD.spkT=.12;Sfx.spk()}
     else if(t==='zone'){say(d.name,d.sub,2.3);HUD.zoneN=(HUD.zoneN||0)+1;if(!d.first){HUD.spkT=.2;pop('+5 SPK',ST.mint,{x:G.w-HUD.safe.r-44,y:HUD.safe.t+72,life:1.3,vy:-10});Sfx.spk()}}
     else if(t==='note')HUD.notes.push(d);
