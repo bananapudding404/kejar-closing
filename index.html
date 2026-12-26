@@ -1600,7 +1600,7 @@ function booth(M,Gm,sd,ci,r){const x=sd<0?BOOTH[0]:BOOTH[1],m=x+sd*4.6,a=m-9.6,b
 const TD=[0,9,19.4,50,100,190],TG=[0,.30,.58,1,1.32,1.6],flatY=(sd,d)=>.16-.18*min(1,d/(sd<0?19.4:23.2)); // the last one is how ordinary ground lies, so the edges of Puncak meet it
 const hillH=(q,sd)=>band(q,PU0+10,PU0+190,LAP-250,LAP-60)*(sd<0?8+14*Math.sin(q*.0083+1.9)+4*Math.sin(q*.021):(1-band(q,OW1-150,OW1-70,OW1+110,OW1+170))*(-6+14*Math.sin(q*.0083+4.6)+4*Math.sin(q*.019+1)));
 const wallH=(q,sd)=>clamp((hillH(q,sd)-5)*.3,0,2.4);
-const hillAt=(q,sd,d)=>{const h=hillH(q,sd);let i=1;while(i<5&&d>TD[i])i++;return wallH(q,sd)+h*lerp(TG[i-1],TG[i],clamp((d-TD[i-1])/(TD[i]-TD[i-1]),0,1))};
+const hillAt=(q,sd,d)=>{const h=hillH(q,sd);let i=1;while(i<5&&d>TD[i])i++;return wallH(q,sd)+h*lerp(TG[i-1],i<5?TG[i]:1.3+.28*Math.sin(q*.047+sd*2)+.2*Math.sin(q*.19+sd),clamp((d-TD[i-1])/(TD[i]-TD[i-1]),0,1))};
 function pine(M,x,f,h,y,r){const a=r()*.8,s=.9+r()*.2;M.card(x,f,h*.5,h,y,T_('pinus'),0xffffff,s,a);M.card(x,f,h*.5,h,y,T_('pinus'),0xf0ffe8,s*.92,a+1.5)}
 function vila(M,Gm,x,f,y,r){const w=7,d=5,T=T_('vila').r,G_=T_('genteng').r,W=0xffffff,c=r.p([W,0xfff0d0,0xe0ecf4]),h=7.4;M.box(x-w,x+w,y-3,y,f-d,f+d,{b:T_('tebing'),l:T_('tebing'),r:T_('tebing')},W,.95,[2,.5,1.4]);M.box(x-w,x+w,y,y+h,f-d,f+d,{b:T_('vila'),l:T_('vila'),r:T_('vila')},c,1,[1,1,.7]);
   const e=1.4,Y=y+h-.2,p=y+h+4.2;M.quad([x-w-e,Y,f-d-e],[x+w+e,Y,f-d-e],[x+w*.55,p,f],[x-w*.55,p,f],G_,0,0,6,3,W,.95,1.1);M.quad([x-w-e,Y,f+d+e],[x-w-e,Y,f-d-e],[x-w*.55,p,f],[x-w*.55,p,f],G_,0,0,5,3,W,.8,.9);M.quad([x+w+e,Y,f-d-e],[x+w+e,Y,f+d+e],[x+w*.55,p,f],[x+w*.55,p,f],G_,0,0,5,3,W,1,1.1);halo(Gm,x,y+3,f-d-.4,8,0xffd890,.36)}
@@ -1633,6 +1633,8 @@ function buildChunk(ci){
   // Puncak: land that climbs or falls away from the verge. On the inside of a tight bend it stops before the lines would cross
   const land=(i,sd)=>{const b=sd<0?14.6:32.8,X=(j,k)=>{const c=curvAt(lq(k))*sd,l=c>1e-4?.8/c:1e9;return sd*min(b+TD[j],max(b,l))},Y=(j,k)=>{const d=abs(X(j,k))-b;return PG[N(k)]+flatY(sd,d)+hillAt(lq(k),sd,d)},n=[1,2,3,6,11];
     for(let j=0;j<5;j++){const a=sd<0?j+1:j,c=sd<0?j:j+1,s=[.98,1,.96,.92,.86][j];st(i,k=>X(a,k),k=>Y(a,k),k=>X(c,k),k=>Y(c,k),T_(j&&lq(i)>PU0+90&&lq(i)<LAP-160?'teh':'grass'),0,n[j],8,W,s,s)}
+    // and its far side falls away to the plain: round the next bend you see a mountainside, not the edge of a sheet
+    {const o=k=>X(5,k)+sd*70,x=k=>X(5,k),y=k=>Y(5,k),z=()=>-26;sd<0?st(i,o,z,x,y,T_('grass'),0,6,8,W,.7,.8):st(i,x,y,o,z,T_('grass'),0,6,8,W,.8,.7)}
     if(max(wallH(lq(i),sd),wallH(lq(i+1),sd))>.05){const w=k=>PG[N(k)]+.16+wallH(lq(k),sd),z=k=>PG[N(k)];sd<0?st(i,-b,w,-b,z,T_('tebing'),0,.5,8,W,1,.8):st(i,b,z,b,w,T_('tebing'),0,.5,8,W,.75,.95)}};
   for(let i=0;i<CH;i++){
     const hgt=max(PY[N(i)]-PG[N(i)],PY[N(i+1)]-PG[N(i+1)]);
@@ -1816,6 +1818,8 @@ function buildChunk(ci){
     if(q0===PU0||q0===LAP-CHL){at(q0===PU0?0:CHL);for(const [a,b] of [[-60,-14.4],[32.6,90]])M.quad([a,-.12,-2],[b,-.12,-2],[b,-.12,12],[a,-.12,12],T_('grass').r,0,0,8,2,W,.86,.86)}
     // pines on the ridges, more of them low down
     for(let k=0;k<(edge?5:top?2:4);k++){put(r()*CHL,-18-r()*r()*70,(x,y)=>edge&&r.b(.5)?tree(M,x,0,6+r()*3,r,y):pine(M,x,0,8+r()*6,y-.3,r));if(!rest)put(r()*CHL,36+r()*r()*80,(x,y)=>pine(M,x,0,8+r()*6,y-.3,r))}
+    // the skyline: a few tall ones along the crest, so that a far hill never ends in a ruler-straight line
+    for(let k=0;k<5;k++){put((k+r())*CHL/5,-150-r()*52,(x,y)=>pine(M,x,0,11+r()*8,y-.6,r));if(!rest&&k<4)put((k+r())*CHL/4,168+r()*52,(x,y)=>pine(M,x,0,11+r()*8,y-.6,r))}
     if(!edge){if(r.b(.5))put(20,-40-r()*24,(x,y)=>vila(M,Gm,x,0,y+1,r));if(!rest&&r.b(.4))put(20,56+r()*20,(x,y)=>vila(M,Gm,x,0,y+1,r));
       for(let k=0;k<3;k++)if(r.b(.6))put(r()*CHL,-19-r()*14,(x,y)=>person(M,x,0,y,'petani',r))}
     // where the land falls away there is a white rail, where it climbs a stone wall
