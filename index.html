@@ -2264,6 +2264,8 @@ function addScore(n){R.score+=n*pay()}
 function bumpMult(k=1){const m=R.mult;R.mult=min(10,m+k);R.bestMult=max(R.bestMult,R.mult);R.multT=3.6;if(R.mult>m&&R.mult>2)Ev.push('combo',R.mult)}
 function dropMult(){if(R.mult>1)Ev.push('drop');R.mult=1;R.multT=0}
 const busy=()=>R.dive||R.joget>0||R.drone||R.boost>0||R.crab||R.air||R.magnet>0||R.wave||R.slowmo>0||R.quake||R.eye>0;
+// the bar only fills while no power-up is running, whichever car it is
+const charge=n=>{if(!busy()&&!(R.crabT>0))R.skill=min(1,R.skill+n*(STATS[R.car].fill||1))};
 const tough=()=>R.boost>0||R.crabT>0||R.eye>0||onLine(); // nothing on the road can hurt it now
 const crabDir=()=>{const d=Input.r&&!Input.l?1:Input.l&&!Input.r?-1:(GT-Input.lastT<.6?Input.last:0);if((R.demo||R.auto)&&R.botDir)return R.botDir;if(d)return d;
   const free=x=>{let m=99;for(const c of R.cars){const q=c.s-R.s;if(q>-5&&q<45&&abs(c.x-x)<2)m=min(m,q)}return m};return R.x>edges()[1]-3.6?-1:R.x<-6?1:free(R.x+3.3)>=free(R.x-3.3)?1:-1};
@@ -2350,7 +2352,7 @@ function updatePlayer(dt){const st=STATS[R.car],car=CAR[R.car],D=DIFF();R.t+=dt;
   else{const drift=R.boost>0?2.6:1.25;R.yaw=damp(R.yaw,R.crab?0:eye?eyeYaw():Math.atan2(R.vx,max(10,R.v))*drift,R.boost>0?7:eye?15:12,dt);R.roll=damp(R.roll,R.crab?-R.crab.d*.09:R.vx*-.0085,9,dt)}
   R.pitchV=damp(R.pitchV||0,R.dive?(R.dive.t<.34?-.42:R.dive.t>DIVET-.3?.40:0):R.air?clamp(R.hv*.022,-.2,.24):brake?-.035:R.boost>0?.03:0,8,dt);R.steer=damp(R.steer,eye?clamp(-R.yaw*.75,-.6,.6):steer*.42,14,dt);R.spin+=R.v/car.wr*dt;
   R.s+=R.v*dt;const step=R.v*dt;
-  if(alive){R.dist+=step;addScore(step*10*R.mult*(R.boost>0?2:1));if(!eye)R.skill=min(1,R.skill+.012*(st.fill||1)*dt);
+  if(alive){R.dist+=step;addScore(step*10*R.mult*(R.boost>0?2:1));charge(.012*dt);
     if(R.multT>0){R.multT-=dt;if(R.multT<=0&&R.mult>1){R.mult--;R.multT=R.mult>1?1.3:0}}
     const z=zoneAt(R.s);if(z!==R.zone){const first=!R.zone;R.zone=z;if(!first&&!R.demo)R.spk+=5;Ev.push('zone',{...z,first})}const l=floor((R.s-R.s0)/DAY);if(l>R.lap){R.lap=l;if(!R.demo){R.score+=10000;R.spk+=20;Ev.push('lap',l)}}}
   R.inv=max(0,R.inv-dt);R.horn=max(0,R.horn-dt);R.glow=max(0,(R.glow||0)-dt);if(R.magnet>0){R.magnet-=dt;if(R.magnet<=0)Ev.push('boostEnd')}R.crabT=max(0,R.crabT-dt);runWave(dt);runQuake(dt);runEye(dt);runDive(dt);runDrone(dt);
@@ -2361,10 +2363,10 @@ const ROOF={motor:1.5,ojol:1.6,paket:1.7,bajaj:1.75,angkot:1.85,mpv:1.7,suv:1.8,
 function collide(dt){const st=STATS[R.car],pL=CAR[R.car].L*.96,pW=st.hw*2,alive=!R.over;if(!alive)return;
   for(const c of R.cars){if(c.ko)continue;const ds=c.s-R.s,sl=(pL+c.L)/2,dx=c.x-R.x,sw=(pW+c.W)/2,gap=abs(dx)-sw,inS=abs(ds)<sl-.12;
     if(c.qk){if(inS&&gap<.4&&!c.done){c.done=true;R.near++;bumpMult();const n=300*R.mult;addScore(n);Ev.push('under',{pts:Math.round(n*pay())})}continue}
-    if(R.dive){if(inS&&gap<.9)c.und=1;else if(c.und&&!c.done&&ds<0){c.done=true;R.near++;bumpMult();addScore(350*R.mult);R.skill=min(1,R.skill+.08);Ev.push('kolong',{pts:Math.round(350*R.mult*pay())})}continue}
+    if(R.dive){if(inS&&gap<.9)c.und=1;else if(c.und&&!c.done&&ds<0){c.done=true;R.near++;bumpMult();addScore(350*R.mult);Ev.push('kolong',{pts:Math.round(350*R.mult*pay())})}continue}
     if(c.pass){if(!inS||gap>.05)c.pass=0;continue}
     if(R.air){ // over the top, or straight off the roof
-      if(inS&&gap<.1){const h=ROOF[c.b]||1.5;if(R.hv<0&&R.hop<h+.25&&R.hop>h-1.4){R.hop=max(R.hop,h);R.hv=9.4;R.stomp++;R.jumps++;c.done=true;c.brake=1;c.v*=.8;c.sq=.35;addScore(400*R.mult);bumpMult();R.shake=max(R.shake,.25);R.skill=min(1,R.skill+.1);Ev.push('stomp',{x:c.x,n:R.stomp,pts:Math.round(400*R.mult*st.mul)})}else if(!c.over){c.over=1}}
+      if(inS&&gap<.1){const h=ROOF[c.b]||1.5;if(R.hv<0&&R.hop<h+.25&&R.hop>h-1.4){R.hop=max(R.hop,h);R.hv=9.4;R.stomp++;R.jumps++;c.done=true;c.brake=1;c.v*=.8;c.sq=.35;addScore(400*R.mult);bumpMult();R.shake=max(R.shake,.25);Ev.push('stomp',{x:c.x,n:R.stomp,pts:Math.round(400*R.mult*st.mul)})}else if(!c.over){c.over=1}}
       else if(c.over&&!c.done&&ds<0){c.done=true;R.near++;bumpMult();addScore(250*R.mult);Ev.push('hopped',{pts:Math.round(250*R.mult*st.mul)})}
       continue}
     if(inS&&gap<0){
@@ -2375,13 +2377,13 @@ function collide(dt){const st=STATS[R.car],pL=CAR[R.car].L*.96,pW=st.hw*2,alive=
       if(c.moto&&!(R.shield>0)){hitMoto(c);continue}
       crash(c);return}
     if(abs(ds)<sl){c.seen=true;c.min=min(c.min??9,gap);c.side=dx>=0?1:-1}
-    else if(c.seen&&!c.done&&ds<0){c.done=true;if(c.min<(R.joget>0?2.2:1.05)&&R.v-c.v>4&&!R.demo){const tight=c.min<.42;if(R.joget>0)sawer(c,c.min<1.05?3:2);R.near++;bumpMult();const sand=GT-R.lastNear<.42&&c.side!==R.lastSide;const pts=((tight?400:200)+(sand?300:0))*(R.slowmo>0?2:1);addScore(pts*R.mult);R.skill=min(1,R.skill+(tight?.24:.16)*(st.fill||1)*(R.crabT>0?.5:R.eye>0?0:1));R.lastNear=GT;R.lastSide=c.side;if(tight)R.slow=max(R.slow,R.eye>0?.05:.10);Ev.push('near',{c,tight,sand,dbl:R.slowmo>0,pts:Math.round(pts*R.mult*pay()),side:c.side,mult:R.mult})}
+    else if(c.seen&&!c.done&&ds<0){c.done=true;if(c.min<(R.joget>0?2.2:1.05)&&R.v-c.v>4&&!R.demo){const tight=c.min<.42;if(R.joget>0)sawer(c,c.min<1.05?3:2);R.near++;bumpMult();const sand=GT-R.lastNear<.42&&c.side!==R.lastSide;const pts=((tight?400:200)+(sand?300:0))*(R.slowmo>0?2:1);addScore(pts*R.mult);charge(tight?.24:.16);R.lastNear=GT;R.lastSide=c.side;if(tight)R.slow=max(R.slow,R.eye>0?.05:.10);Ev.push('near',{c,tight,sand,dbl:R.slowmo>0,pts:Math.round(pts*R.mult*pay()),side:c.side,mult:R.mult})}
       else if(R.demo&&c.min<1.05)R.near++}}
   // things on the road
   let wet=false,plug=null;
   for(const t of R.things){const ds=t.s-R.s,dx=t.x-R.x;
-    if(t.k==='spk'){if(ds>-6&&(R.magnet>0&&ds<46||R.eye>0&&ds<26&&abs(dx)<5)){const k=1-Math.exp(-(ds<20?9:3.2)*dt);t.x+=(R.x-t.x)*k;t.s-=min(max(0,ds),20*dt)}
-      if(abs(ds)<2.7&&abs(dx)<st.hw+.75){t.dead=1;R.spk+=R.magnet>0?2:1;R.got=(R.got||0)+1;if(!(R.eye>0))R.skill=min(1,R.skill+.008*(st.fill||1));addScore(100*R.mult);if(R.multT>0)R.multT=min(3.6,R.multT+.35);Ev.push('spk',{x:t.x,s:t.s})}}
+    if(t.k==='spk'){if(ds>-6&&(R.magnet>0&&ds<46||t.g0&&onLine()&&ds<16||R.eye>0&&ds<26&&abs(dx)<5)){const k=1-Math.exp(-(ds<20?9:3.2)*dt);t.x+=(R.x-t.x)*k;t.s-=min(max(0,ds),20*dt)}
+      if(abs(ds)<2.7&&abs(dx)<st.hw+.75){t.dead=1;R.spk+=R.magnet>0?2:1;R.got=(R.got||0)+1;charge(.008);addScore(100*R.mult);if(R.multT>0)R.multT=min(3.6,R.multT+.35);Ev.push('spk',{x:t.x,s:t.s})}}
     else if(t.k==='rec'){if(ds<0&&!t.hit){t.hit=1;R.spk+=10;Ev.push('far')}}
     else if(t.k==='plug'){if(-ds>-2&&-ds<t.len+2&&abs(dx)<1.75&&!R.air){plug=t}}
     else if(t.k==='hole'){if(!st.amfibi&&!(R.eye>0)&&!t.hit&&abs(ds)<2&&abs(dx)<st.hw+.35&&HOPS()<.2){t.hit=1;battHit(3);R.v*=.92;R.hv=2.6;R.shake=max(R.shake,.5);if(R.mult>1)R.mult--;Ev.push('hole')}}
@@ -2483,10 +2485,12 @@ function sawer(c,n){R.spk+=n;R.got=(R.got||0)+n;for(let i=0;i<n+2;i++)R.saw.push
 
 // ---------- Drone. It flies ahead of the B8, lights the safest way through and drops SPK on it. On that line nothing can hurt you
 const DRT=7.6,DSTEP=4;
-const LANEHALF=1.5; // the lit lane is this far to either side of its middle
+const LANEHALF=2.8,LANEGR=.4; // the lit lane is this far to either side of its middle, and a slip outside it is forgiven for this long
+// where the lit lane really ends at s: at the kerb, and just short of the busway
+const laneEdge=(s,x)=>[max(x-LANEHALF,ROAD_L+.05),min(x+LANEHALF,hasBusway(s)?BUS_X0-.1:roadR(s)-.05)];
 const lineX=s=>{const P=R.drone.P,f=clamp((s-R.drone.s0)/DSTEP,0,P.length-1.001),i=floor(f);return lerp(P[i],P[i+1],f-i)};
 const onLine=()=>!!R.drone&&R.drone.on;
-function droneStart(){R.drone={t:0,s0:R.s-6,P:[R.x,R.x,R.x,R.x,R.x],l:0,tx:R.x,hold:0,on:1,sp:R.s+24,s:R.s,x:R.x,y:2.1,n:0,yaw:0,roll:0};
+function droneStart(){R.drone={t:0,in:1,ok:0,s0:R.s-6,P:[R.x,R.x,R.x,R.x,R.x],l:0,tx:R.x,hold:0,on:1,sp:R.s+24,s:R.s,x:R.x,y:2.1,n:0,yaw:0,roll:0};
   // start in the lane the car is in already
   const L=droneLanes(R.s);let b=0;L.forEach((x,i)=>{if(abs(x-R.x)<abs(L[b]-R.x))b=i});R.drone.l=b;R.drone.tx=L[b];dronePlan()}
 const droneLanes=s=>R.x>10.2&&roadR(s)>OPP_R-1?[0,1,2,3,4].map(l=>MED_R+LW*(l+.5)):LANEX.slice(0,hasBusway(s)?4:5);
@@ -2501,7 +2505,7 @@ function dronePlan(){const D=R.drone,P=D.P,st=STATS[R.car],L=CAR[R.car].L,v=max(
   while(D.s0<R.s-14&&P.length>8){P.shift();D.s0+=DSTEP}}
 function runDrone(dt){const D=R.drone;if(!D)return;D.t+=dt;if(R.over||R.batt<=0)D.t=max(D.t,DRT-.7);
   dronePlan();const u=min(smooth(min(1,D.t/.9)),smooth(clamp((DRT-D.t)/.8,0,1))),lead=clamp(R.v*.5,15,24)*u,s=R.s-1+lead,x=lerp(R.x,lineX(s),min(1,u*1.6));D.roll=damp(D.roll,clamp((x-D.x)/max(dt,.001)*.06,-.5,.5),8,dt);D.s=s;D.x=x;D.y=lerp(2.1,5.0+.2*Math.sin(GT*3.1),u);
-  D.on=D.t<DRT-.1&&abs(R.x-lineX(R.s))<LANEHALF-.02;while(D.sp<s&&D.t<DRT-.9){thing('spk',D.sp,lineX(D.sp),{g0:GT,y0:D.y-1.6});D.sp+=10;D.n++}
+  {const [a,b]=laneEdge(R.s,lineX(R.s));D.in=R.x>a&&R.x<b;if(D.in)D.ok=D.t;D.on=D.t-D.ok<LANEGR}while(D.sp<s&&D.t<DRT-.9){thing('spk',D.sp,lineX(D.sp),{g0:GT,y0:D.y-1.6});D.sp+=10;D.n++}
   if(D.t>=DRT){R.drone=null;Ev.push('droneEnd');R.inv=max(R.inv,.6)}}
 
 // ---------- planes over Soetta: one rolls down the runway beside you and climbs across the road, one passes right over your head
@@ -2590,9 +2594,9 @@ function drawRun(dt){fxReset();_it.length=0;const e=ENV,night=e.night,ph=R.s*.05
   for(const c of R.cars)if((c.jg||0)>.3&&c.s-R.s<110&&!c.ko){const u=(GT*.75+c.wob*.37)%1,o=Path.pt(c.s,c.x+.5*Math.sin(GT*4+c.wob),_a);spr(FX.solid,o.x,o.y+(ROOF[c.b]||1.6)+.35+u*1.7,o.z,.26*c.jg*(1-u*.35),'not',[0xff6ab0,0xffe14a,0x6ae0ff][floor(c.wob*7)%3],1,.35*c.jg*(1-u*.35),.25*Math.sin(GT*5+c.wob))}
   for(const w of R.saw)if(w.t>0){const u=w.t/.55,s=lerp(w.s,R.s+.4,u),o=Path.pt(s,lerp(w.x,R.x,u)+w.w*u*(1-u),_a);spr(FX.solid,o.x,o.y+lerp(w.h,.9,u)+5.6*u*(1-u),o.z,.30,'spk',0xffffff,1,.41,Math.sin(w.t*16+w.w)*.6)}
   // Drone: the lit line, the drone and its beam
-  if(R.drone){const D=R.drone,k=min(1,D.t*3,(DRT-D.t)*3),c=D.on?0x1fe08c:(GT*6%1)<.5?0xffc81a:0xff7a1a,P=(o,w)=>[o.x+o.c*w-Cam.x,o.y+.07-Cam.y,-(o.z+o.n*w-Cam.z)],row=(a,b,w0,w1,g,q=c)=>FX.alpha.quad(P(a,w0),P(a,w1),P(b,w1),P(b,w0),TILES.lamp.r,0,0,1,1,q,1,1,g*255);let a=null;const end=min(D.s+6,D.s0+(D.P.length-1)*DSTEP);
-    for(let s=R.s+1.5;s<end;s+=3){const o=Path.pt(s,lineX(s),{});o.c=Math.cos(o.th);o.n=Math.sin(o.th);if(a){const f=k*(1-.4*(s-R.s)/60);row(a,o,-LANEHALF,LANEHALF,f*.34);row(a,o,-LANEHALF,-LANEHALF+.18,f*.95);row(a,o,LANEHALF-.18,LANEHALF,f*.95)}a=o}
-    for(let i=0;i<9;i++){const s=R.s+3+((i*6-GT*9)%54+54)%54;if(s<end-1)ground(FX.alpha,s,lineX(s),1.12,.95,'chev',0xeafff4,k*.95,.09)}
+  if(R.drone){const D=R.drone,k=min(1,D.t*3,(DRT-D.t)*3),c=D.in?0x1fe08c:(GT*6%1)<.5?0xffc81a:0xff7a1a,P=(o,w)=>[o.x+o.c*w-Cam.x,o.y+.07-Cam.y,-(o.z+o.n*w-Cam.z)],row=(a,b,f,g)=>{const [p,q]=f(a),[u,v]=f(b);FX.alpha.quad(P(a,p),P(a,q),P(b,v),P(b,u),TILES.lamp.r,0,0,1,1,c,1,1,g*255)};let a=null;const end=min(D.s+6,D.s0+(D.P.length-1)*DSTEP);
+    for(let s=R.s+1.5;s<end;s+=3){const x=lineX(s),o=Path.pt(s,x,{}),[l,r]=laneEdge(s,x);o.c=Math.cos(o.th);o.n=Math.sin(o.th);o.l=l-x;o.r=r-x;if(a){const f=k*(1-.4*(s-R.s)/60);row(a,o,o=>[o.l,o.r],f*.27);row(a,o,o=>[o.l,o.l+.2],f*.95);row(a,o,o=>[o.r-.2,o.r],f*.95)}a=o}
+    for(let i=0;i<9;i++){const s=R.s+3+((i*6-GT*9)%54+54)%54;if(s<end-1)ground(FX.alpha,s,lineX(s),1.5,1.1,'chev',0xeafff4,k*.95,.09)}
     if(D.on)spr(FX.add,p.x,y+1.0,p.z,2.1+.06*Math.sin(GT*13),'ringfx',0x3dffa2,.30*k,1.5);
     const o=Path.pt(D.s,D.x,{}),m=mat();M4.rigid(m,o.x-Cam.x,o.y+D.y-Cam.y,o.z-Cam.z,o.th,-.12*min(1,D.t),D.roll,lerp(1,2.6,min(1,D.t*1.4,(DRT-D.t)*1.4)));_it.push({mesh:VM['drone'+(floor(GT*30)&1)],m,aff:.05,nohead:1});
     if(D.y>3){spr(FX.add,o.x,o.y+D.y*.5,o.z,1.9,'sorot',0x8affc8,.5*k,D.y*.5);ground(FX.add,D.s,D.x,2.2,2.8,'pool',0x50ffb0,.6*k,.06)}spr(FX.add,o.x,o.y+D.y+.2,o.z,.8+.25*Math.sin(GT*18),'halo',(GT*3%1)<.5?0xff3a30:0x40ff80,.8);carShadow(D.s,D.x,.7,.7,.35)}
@@ -2664,17 +2668,26 @@ const ST={ // f font, s scale, c colours top to bottom, o outline, sh slant
  red:{f:'L',s:1,c:[0xffffff,0xff5a4a],o:0x3a0a10},
  mint:{f:'L',s:1,c:[0xffffff,0x6affb0],o:0x06301e},
  amber:{f:'L',s:1,c:[0xffb02a,0xffa21f]},amberS:{f:'S',s:1,c:[0xffa21f,0xffa21f]},
- m2:{f:'L',s:2,c:[0xffffff,0x9fe8ff],o:0x10203a,sh:.22},m4:{f:'L',s:2,c:[0xffffff,0xffd23a],o:0x3a1c06,sh:.22},m7:{f:'L',s:2,c:[0xffe27a,0xff4a3a],o:0x3a0612,sh:.22},
- pop:{f:'L',s:1,c:[0xffffff,0xffd84a],o:0x2a1236,sh:.22},pop2:{f:'L',s:2,c:[0xfff4b0,0xff7a3a],o:0x3a0a22,sh:.22},cmb:{f:'L',s:1,c:[0xffe88a,0xff6a30],o:0x3a0a22,sh:.22},cnt:{f:'L',s:2,c:[0xffffff,0x58ecff],o:0x0a2038,sh:.22},popb:{f:'L',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a,sh:.22}};
+ pop:{f:'L',s:1,c:[0xffffff,0xffd84a],o:0x2a1236,sh:.22},pop2:{f:'L',s:2,c:[0xfff4b0,0xff7a3a],o:0x3a0a22,sh:.22},cnt:{f:'L',s:2,c:[0xffffff,0x58ecff],o:0x0a2038,sh:.22},popb:{f:'L',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a,sh:.22}};
+// ---- combo words. Every step has a colour of its own, cool to hot, and the number beside the score wears the same one.
+// Sizes: t small, s normal, m and k a little bigger, l big, x twice the size
+const CC={2:[0xffffff,0x9fe8ff,0x10203a],3:[0xffffff,0x74ffb0,0x0a3324],4:[0xffffff,0x4fd4ff,0x0a2a4a],5:[0xffffff,0xffe23f,0x3a2a06],6:[0xfff6b8,0xffa21f,0x40200a],7:[0xffe694,0xff6a1a,0x44140a],8:[0xffd0b0,0xff3434,0x46081a],9:[0xffdcf6,0xff48c8,0x3c0838],10:[0xffffd8,0xffc21a,0x5a1030]};
+for(const n in CC){const [a,b,o]=CC[n];ST['c'+n+'t']={f:'S',s:1,c:[b,b],o};for(const [k,s,z] of [['s',1,0],['m',1,11],['k',1,12],['l',1,14],['x',2,0]])ST['c'+n+k]={f:'L',s,z,c:[a,b],o,sh:.22}}
+for(const [k,s,z] of [['t',1,0],['s',1,0],['m',1,11],['k',1,12],['l',1,14],['x',2,0]]){ST['cw'+k]={f:k==='t'?'S':'L',s,z,c:[0xffffff,0xffffff],o:0x1b1030,sh:k==='t'?undefined:.22};ST['c10'+k].hot=[5,5,6,6,7,8,8,9,9].map(n=>'c'+n+k)} // ×10 runs from yellow to pink, letter by letter
+ST.c10n={...ST.c10x,hot:['c5x','c7x','c9x']}; // the number beside the score
+const sth=st=>st.z||(st.f==='L'?9:7)*st.s; // how tall a line of it is
 for(const k in ST)ST[k].id=k;
-function glyph(ch,st){const key=st.id+ch;let c=HUD.gl.get(key);if(c)return c;const F=FONTS[st.f],g=F[ch]||F[ch.toUpperCase()]||F['?'],s=st.s,h=(g.length-1)*s,w=g[0]*s,o=st.o!==undefined?(s>1?2:1):0,sk=st.sh?Math.ceil(h*st.sh):0;
+// sizes in between: some rows and columns of the big pixel letters are drawn twice, always the same ones, so the strokes stay even
+const grow=(g,z)=>{const w=g[0],big=z>12,rw=big?[2,1,2,1,2,1,2,1,2]:z>11?[1,1,2,1,2,1,2,1,1]:[1,1,2,1,1,1,2,1,1],cw=w===7?big?[2,1,1,2,1,1,2]:[1,1,1,2,1,1,1]:w===9?big?[2,1,1,2,1,2,1,1,2]:[1,1,2,1,1,1,2,1,1]:Array.from({length:w},(_,i)=>big&&!(i&1)?2:1),out=[cw.reduce((a,b)=>a+b)];
+  for(let j=1;j<g.length;j++){let v=0;for(let i=0;i<w;i++)for(let k=0;k<cw[i];k++)v=v*2+(g[j]>>(w-1-i)&1);for(let k=0;k<(rw[j-1]||1);k++)out.push(v)}return out};
+function glyph(ch,st){const key=st.id+ch;let c=HUD.gl.get(key);if(c)return c;const F=FONTS[st.f],g0=F[ch]||F[ch.toUpperCase()]||F['?'],g=st.z?grow(g0,st.z):g0,s=st.s,h=(g.length-1)*s,w=g[0]*s,o=st.o!==undefined?(s>1||st.z>12?2:1):0,sk=st.sh?Math.ceil(h*st.sh):0;
   c=document.createElement('canvas');c.width=w+o*2+sk;c.height=h+o*2;const x=c.getContext('2d');
   const each=fn=>{for(let j=1;j<g.length;j++)for(let i=0;i<g[0];i++)if(g[j]>>(g[0]-1-i)&1)for(let a=0;a<s;a++){const yy=(j-1)*s+a,dx=st.sh?Math.round((h-yy)*st.sh):0;fn(i*s+dx,yy)}};
   if(o){x.fillStyle=css(st.o);each((X,Y)=>x.fillRect(X,Y,s+o*2,1+o*2))}
-  const base=(st.f==='L'?9:7)*s;each((X,Y)=>{x.fillStyle=css(cmix(st.c[0],st.c[1],clamp(Y/base,0,1)));x.fillRect(X+o,Y+o,s,1)});
-  c.o=o;c.adv=(g[0]+1)*s;HUD.gl.set(key,c);return c}
+  const base=sth(st);each((X,Y)=>{x.fillStyle=css(cmix(st.c[0],st.c[1],clamp(Y/base,0,1)));x.fillRect(X+o,Y+o,s,1)});
+  c.o=o;c.adv=(g[0]+1)*s+(st.z>12?1:0);HUD.gl.set(key,c);return c}
 function tw(str,st){let w=0;for(const ch of str)w+=glyph(ch,st).adv;return w-st.s}
-function dt2(g,str,x,y,st,al){if(al)x-=al==='c'?floor(tw(str,st)/2):tw(str,st);x=Math.round(x);y=Math.round(y);for(const ch of str){const c=glyph(ch,st);g.drawImage(c,x-c.o,y-c.o);x+=c.adv}return x}
+function dt2(g,str,x,y,st,al){if(al)x-=al==='c'?floor(tw(str,st)/2):tw(str,st);x=Math.round(x);y=Math.round(y);let i=0;for(const ch of str){const c=glyph(ch,st.hot?ST[st.hot[i++%st.hot.length]]:st);g.drawImage(c,x-c.o,y-c.o);x+=c.adv}return x}
 function vmsPanel(g,cx,y,a,b,k=1){const w=max(tw(a,ST.amber),b?tw(b,ST.amberS):0)+22,h=b?31:19,x=floor(cx-w/2);g.fillStyle='#050406';g.fillRect(x-2,y-2,w+4,h+4);g.fillStyle='#4a4a52';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#0e0a08';g.fillRect(x,y,w,h);
   g.fillStyle='#21160a';for(let j=2;j<h-1;j+=2)for(let i=2;i<w-1;i+=2)g.fillRect(x+i,y+j,1,1);
   g.save();g.beginPath();g.rect(x+2,y,floor((w-4)*k),h);g.clip();dt2(g,a,cx,y+5,ST.amber,'c');if(b)dt2(g,b,cx,y+19,ST.amberS,'c');g.restore()}
@@ -2682,18 +2695,21 @@ function say(a,b,t=2.4,pr=0){if(HUD.queue.length<3)HUD.queue.push({a,b,t,pr})}
 const tiny=()=>HUD.touch||G.h>G.w; // phones, and any window that is taller than wide
 const popY=p=>p.y+p.vy*(1-Math.pow(1-min(1,p.t/p.life*1.4),2));
 function pop(text,st,o={}){const p={text,st,t:0,life:o.life||.95,x:o.x,y:o.y,vy:o.vy??-26};
-  if(HUD.pops.some(q=>q.text===text&&q.t<.55&&text[0]!=='+'))return; // say it once
+  if(HUD.pops.some(q=>q.text===text&&q.t<.55&&text[0]!=='+'&&abs(q.x-p.x)<30))return; // say it once on each side
   if((tiny()||R.eye>0||R.joget>0)&&!o.big){p.vy*=.35;p.life*=.85;const w=tw(text,st);for(let k=0;k<4;k++){const q=HUD.pops.find(q=>!q.big&&abs(popY(q)-p.y)<11&&abs(q.x-p.x)<(tw(q.text,q.st)+w)/2+2);if(!q)break;p.y=popY(q)+12}}
   if(o.big){p.big=1;p.kick=o.kick;HUD.pops=HUD.pops.filter(q=>!(q.kick&&p.kick))}HUD.pops.push(p);if(HUD.pops.length>(tiny()?5:7))HUD.pops.shift()}
-// the combo shout stays in the middle. On a phone it is half the size and sits just above the horizon, clear of the cars ahead
-function cheer(t){const m=tiny();HUD.pops=HUD.pops.filter(p=>!p.cmb||p.text===t&&p.t<.55);pop(t,m?ST.cmb:ST.pop2,{x:G.w/2,y:G.h*(G.h>G.w?.335:m?.27:.40),life:1.2,vy:m?-5:-26,big:1,kick:m});const p=HUD.pops[HUD.pops.length-1];if(p&&p.text===t)p.cmb=1}
+// the combo shout stays in the middle. On a phone it is small and sits just above the horizon, clear of the cars ahead.
+// It grows with the step; only the moment ×10 is reached gets the biggest size, after that the word is a small reminder
+const csize=(n,m)=>m?n<5?'t':n<8?'s':n<10?'m':'k':n<5?'s':n<8?'m':n<10?'l':'x';
+function cheer(n,again){const m=tiny(),t='COMBO ×'+n,k=again?m?'t':'s':csize(n,m),st=ST['c'+n+k];if(again&&HUD.pops.some(p=>p.cmb))return;HUD.pops=HUD.pops.filter(p=>!p.cmb);
+  pop(t,st,{x:G.w/2,y:G.h*(G.h>G.w?.335:m?.27:.40)+9-sth(st),life:again?.7:1.2,vy:m?-5:-26,big:1,kick:m&&!again});const p=HUD.pops[HUD.pops.length-1];if(p&&p.text===t){p.cmb=1;p.n=n;p.w=ST['cw'+k]}}
 // 3, 2, 1 before the wheel comes back, a little under the combo shout
 function count(t){const m=tiny(),n=typeof t==='number';HUD.pops=HUD.pops.filter(p=>!p.cnt);pop(String(t),n?ST.cnt:m?ST.popb:ST.cnt,{x:G.w/2,y:G.h*(G.h>G.w?.335:m?.27:.22)+(m?13:0),life:n?.58:.9,vy:0,big:1});HUD.pops[HUD.pops.length-1].cnt=1}
 // words in the middle never cover the charger label, the LED board, a hint or each other: each one slides to the nearest free spot, upwards if it can
 function centre(dt,cx,vy,por,top,low){const ob=[],m=tiny();if(HUD.lab)ob.push(HUD.lab);
   if(HUD.vms){const v=HUD.vms,w=max(tw(v.a,ST.amber),v.b?tw(v.b,ST.amberS):0)/2+13;ob.push([cx-w,vy-2,cx+w,vy+(v.b?33:21)])}
   if(HUD.hint){const l=HUD.hint.l,w=max(...l.map(t=>tw(t,ST.txt)))/2+9,y=vy+(por?41:43);ob.push([cx-w,y,cx+w,y+l.length*11+11])}
-  for(const p of HUD.pops.filter(p=>p.big).sort((a,b)=>(b.cnt||0)-(a.cnt||0))){const h=(p.st.f==='L'?9:7)*p.st.s,w=tw(p.text,p.st)/2+2,y=popY(p),a=p.x-w,b=p.x+w,e=min(y,p.y+p.vy),hit=v=>ob.some(o=>b>o[0]&&a<o[2]&&v+h+1>o[1]&&(v===y?e:v)-1<o[3]),was=p.oy??(p.cmb?HUD.kOy||0:0);let to=0,c=1e9;
+  for(const p of HUD.pops.filter(p=>p.big).sort((a,b)=>(b.cnt||0)-(a.cnt||0))){const h=sth(p.st),w=tw(p.text,p.st)/2+2,y=popY(p),a=p.x-w,b=p.x+w,e=min(y,p.y+p.vy),hit=v=>ob.some(o=>b>o[0]&&a<o[2]&&v+h+1>o[1]&&(v===y?e:v)-1<o[3]),was=p.oy??(p.cmb?HUD.kOy||0:0);let to=0,c=1e9;
     for(const v of [y,...ob.flatMap(o=>[o[1]-h-2,o[3]+2])]){if(v!==y&&(v<top||v>low)||hit(v))continue;const d=abs(v-y)+(v>y?m?40:90:0)+abs(v-y-was)*.5;if(d<c){c=d;to=v-y}}
     p.oy=p.t>0&&abs(to-was)>5?damp(was,to,22,dt):to;if(p.cmb)HUD.kOy=p.oy;ob.push([a,y+p.oy-1,b,y+p.oy+h+1])}}
 function hudReset(){HUD.bl=0;HUD.kOy=0;HUD.lab=null;HUD.pops=[];HUD.queue=[];HUD.notes=[];HUD.vms=null;HUD.score=0;HUD.flash=0;HUD.hint=null;HUD.spkT=0}
@@ -2723,7 +2739,7 @@ function hudFrame(dt,state){const g=HUD.g,W=G.w,H=G.h;if(!g)return;g.clearRect(0
   dt2(g,'SKOR',L,Tp,ST.lab);const ex=dt2(g,ribu(HUD.score),L,Tp+10,ST.score);
   const beat=Save.best>0&&R.score>Save.best;dt2(g,beat?'REKOR BARU':Save.best?'TERBAIK '+ribu(Save.best):'',L,Tp+33,beat?ST.lab:ST.txt);
   // multiplier with its fuse
-  if(R.mult>1){const ms=R.mult>=7?ST.m7:R.mult>=4?ST.m4:ST.m2,y=Tp+45,pu=R.multT>3.35&&!CamS.calm?1:0;const x2=dt2(g,'×'+R.mult,L,y-pu*2,ms);const w=46,k=clamp(R.multT/3.6,0,1);g.fillStyle='#1b1030';g.fillRect(L-1,y+24,w+2,5);g.fillStyle=css(ms.c[1]);g.fillRect(L,y+25,Math.round(w*k),3)}
+  if(R.mult>1){const ms=R.mult>9?ST.c10n:ST['c'+R.mult+'x'],y=Tp+45,pu=R.multT>3.35&&!CamS.calm?1:0;const x2=dt2(g,'×'+R.mult,L,y-pu*2,ms);const w=46,k=clamp(R.multT/3.6,0,1);g.fillStyle='#1b1030';g.fillRect(L-1,y+24,w+2,5);g.fillStyle=css(ms.c[1]);g.fillRect(L,y+25,Math.round(w*k),3)}
   // right block: SPK and the clock. The pause button (DOM) sits in the corner
   const px=Rt-(HUD.corner||0);HUD.spkT=max(0,HUD.spkT-dt);const by=HUD.spkT>0&&!CamS.calm?-2:0;{const s=String(R.spk),w=tw(s,ST.mid);dt2(g,s,px,Tp+3+by,ST.mid,'r');g.drawImage(HUD.spk,px-w-17,Tp-1+by)}
   dt2(g,clockAt(R.s+R.md),px,Tp+20,ST.txt,'r');dt2(g,(R.dist/1000).toFixed(1).replace('.',',')+' KM',px,Tp+31,ST.txt,'r');
@@ -2754,7 +2770,7 @@ function hudFrame(dt,state){const g=HUD.g,W=G.w,H=G.h;if(!g)return;g.clearRect(0
   if(HUD.hint){const h=HUD.hint;h.t+=dt;const w=max(...h.l.map(t=>tw(t,ST.txt)))+16,hh=h.l.length*11+9,x=floor(cx-w/2),y=floor(vy+(por?42:44));g.fillStyle='#ffd84a';g.fillRect(x-1,y-1,w+2,hh+2);g.fillStyle='#1b1030';g.fillRect(x,y,w,hh);h.l.forEach((t,i)=>dt2(g,t,cx,y+6+i*11,ST.txt,'c'));if(h.t>h.d)HUD.hint=null}
   // popups
   centre(dt,cx,vy,por,por?Tp+46:Tp+4,H*.5);
-  for(const p of HUD.pops){p.t+=dt;const k=p.t/p.life;if(k>.75&&(GT*18%1)<.45)continue;const y=popY(p)+(p.oy||0)-(p.kick?7*Math.abs(Math.cos(min(1,p.t/.34)*Math.PI*1.5))*(1-min(1,p.t/.34)):0),st=p.kick&&p.t<.36&&(p.t*14%1)<.5?ST.pop:p.st,w=tw(p.text,p.st);dt2(g,p.text,clamp(p.x-w/2,4+S.l,W-4-S.r-w),y,st)}HUD.pops=HUD.pops.filter(p=>p.t<p.life);
+  for(const p of HUD.pops){p.t+=dt;const k=p.t/p.life;if(k>.75&&(GT*18%1)<.45)continue;const y=popY(p)+(p.oy||0)-(p.kick?(3+(p.n||5)*.6)*Math.abs(Math.cos(min(1,p.t/.34)*Math.PI*1.5))*(1-min(1,p.t/.34)):0),st=p.w&&p.t<.07?p.w:p.st,w=tw(p.text,p.st);dt2(g,p.text,clamp(p.x-w/2,4+S.l,W-4-S.r-w),y,st)}HUD.pops=HUD.pops.filter(p=>p.t<p.life);
   if(HUD.lab)HUD.labFn(); // on top of every other word
   if(HUD.flash>0){g.globalAlpha=min(1,HUD.flash);g.fillStyle=HUD.flashC;g.fillRect(0,0,W,H);g.globalAlpha=1;HUD.flash-=dt*3.4}}
 const flash=(k,c='#fff')=>{if(!CamS.calm){HUD.flash=k;HUD.flashC=c}};
@@ -3027,7 +3043,13 @@ function resize(){const app=$('app'),r=app.getBoundingClientRect(),dpr=min(windo
 function garageFit(){const v=document.querySelector('#garage .view').getBoundingClientRect(),a=$('app').getBoundingClientRect();if(!v.width||!a.width)return;Gar.ox=((v.left+v.width/2-a.left)/a.width)*2-1;Gar.oy=1-((v.top+v.height/2-a.top)/a.height)*2;Gar.fw=v.width/a.width;Gar.fh=v.height/a.height}
 const WOY=['WOY!','BUSET','KAGET GUE','SANTAI DONG','NGEBUT AMAT','EH EH EH','SABAR NAPA','HATI-HATI BANG','MEPET AMAT'];
 function drain(){for(const [t,d] of Ev.list){if(R.demo)continue;const c=()=>{const o=Path.pt(R.s,R.x,{}),q=project(o.x,o.y+1.6,o.z)||[G.w/2,G.h*.6];return tiny()?[q[0],q[1]+(G.h>G.w?30:22)]:q};
-    if(t==='near'){const q=c();if(tiny()||R.eye>0||R.joget>0){const x=q[0]+d.side*G.w*.21;if(d.sand||d.tight||d.dbl)pop(d.sand?'SEPIT!':d.tight?'TIPIS!':'×2',ST.lab,{x,y:q[1]-21});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-11})}else{const x=q[0]+d.side*G.w*.10;pop(d.sand?'SEPIT!':d.tight?'TIPIS BANGET!':'NYELIP',d.sand||d.tight?ST.pop:ST.popb,{x,y:q[1]-14});pop('+'+ribu(d.pts),ST.pop,{x,y:q[1]-2})}Sfx.near(d.mult,d.tight);if(!CamS.calm)CamS.fov+=d.tight?3.5:1.8;if(Math.random()<(R.eye>0?.06:tiny()?HUD.pops.length>2?0:.18:.34)){const v=d.c,o2=Path.pt(v.s+1.5,v.x,{}),w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z);if(w)pop(WOY[floor(Math.random()*WOY.length)],ST.txt,{x:clamp(w[0],24,G.w-24),y:clamp(w[1],G.h*.38,G.h*.72),life:.9,vy:-12});setTimeout(()=>Sfx.tin(.9+Math.random()*.4),90)}if(d.mult===10)cheer('COMBO ×10');hint('nyelip',['NYELIP TIPIS BIKIN SKOR','KALI LIPAT DAN ISI SKILL'],3.6)}
+    if(t==='near'){const q=c(),m=tiny(),sm=m||R.eye>0||R.joget>0,v=d.c;let w=null;
+      // now and then the other driver has something to say. If nobody does, the overtake still gets a word of its own
+      if(Math.random()<(R.eye>0?.06:m?HUD.pops.filter(p=>!p.cmb).length>1?0:.18:.34)){const o2=Path.pt(v.s+1.5,v.x,{});w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z)}
+      const lb=d.sand?'SEPIT!':d.tight?sm?'TIPIS!':'TIPIS BANGET!':w&&sm?'':'NGEBALAP!',x=q[0]+d.side*G.w*(sm?.21:.10),y=q[1]-(sm?21:14);
+      if(lb)pop(lb,sm?d.sand||d.tight?ST.lab:ST.txt:d.sand||d.tight?ST.pop:ST.popb,{x,y});pop('+'+ribu(d.pts),ST.pop,{x,y:y+(sm?10:12)});
+      if(w){pop(WOY[floor(Math.random()*WOY.length)],ST.txt,{x:clamp(w[0],24,G.w-24),y:clamp(w[1],G.h*.38,G.h*.72),life:.9,vy:-12});setTimeout(()=>Sfx.tin(.9+Math.random()*.4),90)}
+      Sfx.near(d.mult,d.tight);if(!CamS.calm)CamS.fov+=d.tight?3.5:1.8;if(d.mult===10)cheer(10,1);hint('nyelip',['NYELIP TIPIS BIKIN SKOR','KALI LIPAT DAN ISI SKILL'],3.6)}
     else if(t==='spk'){HUD.spkT=.12;Sfx.spk()}
     else if(t==='zone'){say(d.name,d.sub,2.3);HUD.zoneN=(HUD.zoneN||0)+1;if(!d.first){HUD.spkT=.2;pop('+5 SPK',ST.mint,{x:G.w-HUD.safe.r-44,y:HUD.safe.t+72,life:1.3,vy:-10});Sfx.spk()}}
     else if(t==='note')HUD.notes.push(d);
@@ -3051,11 +3073,11 @@ function drain(){for(const [t,d] of Ev.list){if(R.demo)continue;const c=()=>{con
       const H={nyelem:['LO DI BAWAH ASPAL.','YANG DI ATAS NGGAK KERASA'],dangdut:['SEMUA JOGET SAMBIL MINGGIR.','TIAP NYELIP DISAWER SPK'],drone:['IKUTIN JALUR DARI DRONE.','SELAMA DI SITU LO KEBAL']}[d.k];if(H&&!Save.seen[d.k]){HUD.hint=null;hint(d.k,H,3)}
       if(d.k==='mata'&&!Save.seen.mata){HUD.hint=null;hint('mata',["GOD'S EYE BANTU NYELIP.",'ABIS 3-2-1, GILIRAN LO'],3)}const q=c();pop(d.say,ST.pop,{x:q[0],y:q[1]-26})}
     else if(t==='crash'){Sfx.crash();flash(.9);pop('GUBRAK!',ST.pop2,{x:G.w/2,y:G.h*.38,life:1.5,vy:-8,big:1});if(navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}}
-    else if(t==='combo')cheer('COMBO ×'+d);
+    else if(t==='combo')cheer(d);
     else if(t==='moto'){Sfx.moto();flash(.5,'#ff9a8a');const q=c();pop('NABRAK '+({ojol:'OJOL',paket:'KURIR'}[d.b]||'MOTOR')+'!',ST.red,{x:q[0],y:q[1]-20,life:1.4});pop('BATERAI -'+MOTO+'%',ST.txt,{x:q[0],y:q[1]-7,life:1.4});if(navigator.vibrate)try{navigator.vibrate([50,30,90])}catch(e){}}
     else if(t==='shield'){Sfx.shield();flash(.55,'#cfeeff');const m=tiny();pop('KEBAL!',m?ST.pop:ST.pop2,{x:G.w/2,y:G.h*(m?.31:.38),life:1.1,vy:m?0:-10,big:1});pop(d.n?'SISA '+d.n+' LAGI':'ABIS INI HATI-HATI',ST.txt,{x:G.w/2,y:G.h*(m?.31:.38)+(m?13:24),life:1.4,vy:m?0:-6,big:1})}
     else if(t==='stomp'){Sfx.stomp(d.n);const q=c();pop(d.n>2?'INJEK TERUS!':d.n>1?'INJEK LAGI!':'INJEK!',ST.pop,{x:q[0],y:q[1]-20});pop('+'+ribu(d.pts),ST.pop,{x:q[0],y:q[1]-8})}
-    else if(t==='hopped'){Sfx.near(R.mult,false);const q=c();pop('+'+ribu(d.pts),ST.popb,{x:q[0]+(Math.random()-.5)*40,y:q[1]-10})}
+    else if(t==='hopped'){Sfx.near(R.mult,false);const q=c(),x=q[0]+(Math.random()-.5)*40;pop('LEWAT ATAS!',tiny()?ST.txt:ST.popb,{x,y:q[1]-21});pop('+'+ribu(d.pts),ST.popb,{x,y:q[1]-10})}
     else if(t==='land')Sfx.land();
     else if(t==='swipe'){Sfx.swipe();const q=c();pop('KESEREMPET',ST.red,{x:q[0],y:q[1]-16});pop('BATERAI -9%',ST.txt,{x:q[0],y:q[1]-3});if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
     else if(t==='scrape'){Sfx.scrape()}
