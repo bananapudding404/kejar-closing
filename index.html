@@ -68,7 +68,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
 .stamp{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*38);font-size:calc(var(--u)*15);color:var(--cap);border:calc(var(--u)*1.5) solid var(--cap);padding:calc(var(--u)*2) calc(var(--u)*4) calc(var(--u)*1);transform:rotate(-11deg);mix-blend-mode:multiply;pointer-events:none}.stamp.hit{animation:hit .34s steps(5)}@keyframes hit{0%{transform:rotate(-20deg) scale(3);opacity:.2}70%{transform:rotate(-11deg) scale(.92);opacity:1}}
 /* rekap run */
 #over{display:grid;place-content:center;justify-items:center;gap:0;grid-template-columns:minmax(0,480px);background:#1b103066;overflow-y:auto}
-#over .nota{background-color:var(--nota3);color:#3d0f22}#over .gantry{margin-top:calc(var(--u)*12)}#over .gantry::before{left:0;right:0;top:calc(var(--u)*-7)}
+#over .nota{background-color:var(--nota3);color:#3d0f22}#over .gantry{margin-top:calc(var(--u)*12)}#over .gantry::before{left:0;right:0;top:calc(var(--u)*-7)}#oMenu{grid-column:1/-1}
 #oScore{font-family:'Rambu Besar';font-size:calc(var(--u)*30);line-height:1;color:var(--tinta);display:block}
 #over dl{gap:calc(var(--u)*1.5) calc(var(--u)*8)}#over dd{text-align:right;color:var(--tinta)}#over .stamp{right:auto;left:44%;top:calc(var(--u)*72)}
 .next .hd2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -106,7 +106,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
  #over .nota{padding-block:calc(var(--u)*7) calc(var(--u)*5);gap:calc(var(--u)*3)}#over{align-content:safe center}
 }
 @media(min-aspect-ratio:21/20) and (max-height:480px){#logo{width:min(44vw,calc(var(--u)*130))}.gantry{margin-top:calc(var(--u)*9)}#title footer .fine{display:none}.pad,#bSkill,#bBrake{width:84px;height:84px}#app{--c:70px}#bCL,#bCR{width:70px;height:70px}#dpad{--k:50px}.sign .big{font-size:calc(var(--u)*18)}
- #over .nota{grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*10)}#over{grid-template-columns:minmax(0,640px)}#over .stamp{left:66%;top:auto;bottom:calc(var(--u)*8)}#over .gantry{margin-top:calc(var(--u)*9)}#over .sign{min-height:40px;padding-block:calc(var(--u)*3)}}
+ #over .nota{grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*10)}#over{grid-template-columns:minmax(0,640px)}#over .stamp{left:66%;top:auto;bottom:calc(var(--u)*8)}#over .gantry{margin-top:calc(var(--u)*9);grid-template-columns:1fr 1.25fr 1fr 1fr}#oMenu{grid-column:auto}#over .sign{min-height:40px;padding-block:calc(var(--u)*3)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-height:700px) and (max-aspect-ratio:21/20){#garage .nota{gap:calc(var(--u)*2.5);padding-block:calc(var(--u)*7) calc(var(--u)*5)}#garage .nota h2{font-size:calc(var(--u)*14)}}
 </style>
@@ -164,7 +164,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
    <div id="oNext" class="next"><p class="hd2"><span id="oNextT"></span><span id="oNextN" class="ink"></span></p><div class="meter"><i id="oBar"></i></div></div>
    <form id="oName" class="nm" hidden><label for="nick">Nama buat papan skor</label><input id="nick" maxlength="10" autocomplete="off" spellcheck="false"><button class="sign px" type="submit">Simpan</button></form>
   </article>
-  <nav class="gantry" aria-label="Habis ini"><button id="oGar" class="sign px" type="button">Garasi</button><button id="again" class="sign px" type="button"><b>Gas lagi</b></button><button id="oBoard" class="sign px" type="button">Papan skor</button></nav>
+  <nav class="gantry" aria-label="Habis ini"><button id="oGar" class="sign px" type="button">Garasi</button><button id="again" class="sign px" type="button"><b>Gas lagi</b></button><button id="oBoard" class="sign px" type="button">Papan skor</button><button id="oMenu" class="sign px" type="button">Menu utama</button></nav>
  </section>
 
  <section id="board" class="screen" hidden aria-label="Papan skor">
@@ -953,13 +953,13 @@ const CARS=[
   top:[[0,.92],[.10,1.0],[.62,1.05],[1.38,1.31],[1.9,1.38],[2.4,1.37],[2.70,1.31],[3.46,.90],[3.9,.82],[4.4,.67],[4.75,.50]],
   rail:[[0,.62],[.62,.67],[1.38,.57],[1.9,.55],[2.4,.55],[2.70,.57],[3.46,.72],[3.9,.62],[4.4,.42],[4.75,.20]],
   paints:[['Biru Laut',0x2474dc],['Merah Rem',0xe0352b],['Abu Flyover',0x9aa3ad],['Putih Nota',0xf2f0e8],['Hitam Aspal',0x2c2d35]]},
- {id:'singalaut',name:'Sealion 7',tag:'SUV coupe',L:4.82,W:1.93,H:1.62,wr:.37,wz:[.95,3.87],bot:.19,sh:.13,g:[.26,3.56],rw:[.26,1.04],ws:[2.74,3.56],rim:8,
+ {id:'singalaut',name:'Sealion 7',tag:'SUV anak pantai',L:4.82,W:1.93,H:1.62,wr:.37,wz:[.95,3.87],bot:.19,sh:.13,g:[.26,3.56],rw:[.26,1.04],ws:[2.74,3.56],rim:8,
   plan:[[0,.74],[.06,.84],[.26,.925],[.95,.965],[1.8,.94],[3.0,.94],[3.85,.965],[4.34,.86],[4.66,.66],[4.82,.44]],
   belt:[[0,.98],[.3,1.07],[1.4,1.03],[3.1,.97],[3.8,.90],[4.4,.77],[4.82,.56]],
   top:[[0,1.02],[.08,1.12],[.26,1.19],[1.04,1.50],[1.7,1.61],[2.3,1.62],[2.74,1.54],[3.56,1.03],[4.0,.96],[4.52,.79],[4.82,.58]],
   rail:[[0,.66],[.26,.70],[1.04,.62],[1.7,.60],[2.3,.60],[2.74,.61],[3.56,.76],[4.0,.66],[4.52,.45],[4.82,.24]],
   paints:[['Biru Samudra',0x1f6fa0],['Putih Buih',0xf0f3f2],['Abu Karang',0x8d98a2],['Cokelat Singa',0xb07a3e],['Hitam Aspal',0x26272f]]},
- {id:'gajah',name:'Titan 7',tag:'SUV hybrid',L:4.98,W:2.0,H:1.88,wr:.43,wz:[1.0,3.94],bot:.34,sh:.17,g:[.05,3.66],rw:[.03,.17],ws:[3.12,3.66],rim:7,
+ {id:'gajah',name:'Titan 7',tag:'SUV jagoan komplek',L:4.98,W:2.0,H:1.88,wr:.43,wz:[1.0,3.94],bot:.34,sh:.17,g:[.05,3.66],rw:[.03,.17],ws:[3.12,3.66],rim:7,
   plan:[[0,.90],[.06,.95],[.3,.985],[4.42,.985],[4.80,.94],[4.98,.82]],
   belt:[[0,1.12],[.3,1.15],[3.3,1.14],[4.5,1.12],[4.84,1.04],[4.98,.90]],
   top:[[0,1.15],[.04,1.42],[.15,1.78],[.36,1.86],[1.6,1.88],[2.8,1.87],[3.12,1.80],[3.66,1.24],[4.5,1.20],[4.84,1.10],[4.98,.92]],
@@ -983,13 +983,13 @@ const CARS=[
   top:[[0,1.26],[.04,1.55],[.10,1.92],[.3,1.98],[1.6,2.0],[3.0,2.0],[3.20,1.95],[3.64,1.32],[4.6,1.28],[4.84,1.20],[4.95,1.04]],
   rail:[[0,.86],[.10,.86],[3.0,.85],[3.20,.85],[3.64,.91],[4.6,.87],[4.95,.74]],
   paints:[['Ungu Lumpur',0x7d7396],['Hijau Rawa',0x5d6b3a],['Pasir Ancol',0xd8bd86],['Oranye Pelampung',0xe8742a],['Hitam Aspal',0x2c2c33]]},
- {id:'elang',name:'Denza Z',tag:'Supercar',L:4.78,W:1.98,H:1.32,wr:.37,wz:[.98,3.76],bot:.13,sh:.12,g:[.46,3.26],rw:[.50,1.42],ws:[2.50,3.26],rim:9,
+ {id:'elang',name:'Denza Z',tag:'Supercar malam minggu',L:4.78,W:1.98,H:1.32,wr:.37,wz:[.98,3.76],bot:.13,sh:.12,g:[.46,3.26],rw:[.50,1.42],ws:[2.50,3.26],rim:9,
   plan:[[0,.78],[.07,.88],[.36,.955],[.98,.99],[1.75,.925],[2.7,.92],[3.2,.945],[3.76,.985],[4.2,.90],[4.54,.72],[4.78,.46]],
   belt:[[0,.86],[.35,.97],[1.0,.98],[1.7,.92],[2.6,.86],[3.26,.83],[3.76,.82],[4.3,.68],[4.78,.47]],
   top:[[0,.92],[.07,1.03],[.24,1.03],[.50,1.06],[1.42,1.26],[1.9,1.32],[2.25,1.315],[2.50,1.265],[3.26,.90],[3.76,.86],[4.34,.71],[4.78,.49]],
   rail:[[0,.68],[.5,.64],[1.42,.52],[1.9,.49],[2.25,.49],[2.50,.51],[3.26,.68],[3.76,.62],[4.34,.44],[4.78,.24]],
   paints:[['Merah Sirine',0xd8283c],['Putih Bulu',0xf1f3f0],['Biru Langit',0x4aa6e8],['Kuning Paruh',0xf4b81e],['Hitam Aspal',0x23242c]]},
- {id:'belalang',name:'Yangwang U9',tag:'Hypercar',L:4.7,W:2.02,H:1.16,wr:.36,wz:[.90,3.66],bot:.12,sh:.12,g:[1.20,3.42],rw:[1.20,1.62],ws:[2.66,3.42],rim:6,
+ {id:'belalang',name:'Yangwang U9',tag:'Hypercar sultan',L:4.7,W:2.02,H:1.16,wr:.36,wz:[.90,3.66],bot:.12,sh:.12,g:[1.20,3.42],rw:[1.20,1.62],ws:[2.66,3.42],rim:6,
   plan:[[0,.86],[.1,.95],[.5,1.01],[1.2,1.0],[2.0,.92],[2.9,.95],[3.66,1.0],[4.16,.88],[4.52,.66],[4.7,.44]],
   belt:[[0,.86],[.5,.92],[1.2,.88],[2.0,.76],[3.0,.73],[3.8,.71],[4.3,.55],[4.7,.36]],
   top:[[0,.88],[.15,.93],[.8,.98],[1.2,1.01],[1.62,1.12],[2.0,1.16],[2.36,1.14],[2.66,1.06],[3.42,.76],[3.9,.67],[4.4,.50],[4.7,.38]],
@@ -1825,15 +1825,15 @@ const STATS={ // m/s. v0 starting pace, vm top pace, lat sideways speed, drain b
  belalang:{v0:27,vm:61,acc:14,lat:13,grip:12.5,drain:.95,mul:2.35,hw:.92,price:2000,skill:'lompat'}};
 const SKILLS={
  klakson:{name:'Klakson',cost:1,say:'MINGGIR!',desc:'Tin tin! Semua yang di depan lo minggir.'},
- magnet:{name:'Magnet',cost:1,say:'SINI SEMUA!',desc:'6 detik SPK pada nyamperin lo, dihitung dobel.'},
- ngebut:{name:'Ngebut',cost:1,say:'NGEBUT!',desc:'3 detik kebal tabrakan. Yang kesenggol mental.'},
- kulit:{name:'Kulit badak',cost:1,say:'MAKIN TEBEL!',desc:'Dari awal kebal sekali nabrak. Skill penuh nambah satu lagi.'},
- slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'4 detik semua melambat, lo malah 1,5x lebih kenceng dan lincah. Nyelip dihitung dobel.'},
+ magnet:{name:'Magnet',cost:1,say:'SINI SEMUA!',desc:'SPK pada nyamperin lo sendiri. Tinggal panen.'},
+ ngebut:{name:'Ngebut',cost:1,say:'NGEBUT!',desc:'Gaspol, kebal tabrakan. Yang kesenggol mental.'},
+ kulit:{name:'Kulit badak',cost:1,say:'MAKIN TEBEL!',desc:'Kulitnya tebel dari sananya, nabrak pun masih jalan. Skill bikin makin tebel.'},
+ slowmo:{name:'Slow-mo',cost:1,say:'SLOW-MO',desc:'Semua melambat, lo malah makin kenceng dan lincah. Nyelip makin cuan.'},
  gempa:{name:'Gempa',cost:1,say:'GEMPA!',desc:'Suspensi ngehentak, yang di depan loncat semua. Lo lewat di bawahnya.'},
- crab:{name:'Crab walk',cost:1/3,say:'CRAB WALK',desc:'Geser satu lajur ke kiri atau kanan. Yang kesenggol mental, lo kebal 2 detik. Muat 3 kali.'},
+ crab:{name:'Crab walk',cost:1/3,say:'CRAB WALK',desc:'Geser nyamping ke kiri atau kanan. Yang kesenggol mental, lo kebal.'},
  ombak:{name:'Ombak',cost:1,say:'AWAS ROB!',desc:'Ombak nyapu semua lajur. Lubang sama genangan nggak ngaruh.'},
- mata:{name:"God's Eye",cost:1,say:"GOD'S EYE ON",desc:"5 detik God's Eye bantu nyelip sambil drift. Lo kebal dan SPK keambil, tapi poinnya setengah."},
- lompat:{name:'Lompat',cost:1/2,say:'HUP!',desc:'Loncatin traffic. Nginjek atap malah mental lagi. Muat 2 kali.'}};
+ mata:{name:"God's Eye",cost:1,say:"GOD'S EYE ON",desc:"Dibantu nyelip sambil drift. Lo kebal, SPK keambil, cuma poinnya lebih kecil."},
+ lompat:{name:'Lompat',cost:1/2,say:'HUP!',desc:'Loncatin traffic. Nginjek atap malah mental lagi.'}};
 const SHIELDS=2; // most crashes a thick skin can hold at once
 const SLOWT=4,SLOWV=.5,QUAKET=3.4; // seconds of slow motion, how much faster the car itself goes in it, and how long the ground keeps kicking
 const EYET=5;    // seconds God's Eye keeps the wheel
@@ -2530,7 +2530,7 @@ function bindUI(){
   for(const [id,n] of [['bCL','left'],['bCR','right'],['bPause','pause'],['gPrev','left'],['gNext','right'],['sPrev','left'],['sNext','right'],['tFull','full']])$(id).innerHTML=icon(n);
   const on=(id,fn)=>$(id).addEventListener('click',e=>{e.preventDefault();sndInit();fn(e)});
   on('go',play);on('toGarage',()=>{Sfx.ui();garageOpen()});on('toBoard',()=>{Sfx.ui();boardOpen('title')});
-  on('again',()=>{if(performance.now()-overAt>(HUD.touch?350:650))play()});on('oGar',()=>{Sfx.ui();garageOpen()});on('oBoard',()=>{Sfx.ui();boardOpen('over')});
+  on('again',()=>{if(performance.now()-overAt>(HUD.touch?350:650))play()});on('oGar',()=>{Sfx.ui();garageOpen()});on('oBoard',()=>{Sfx.ui();boardOpen('over')});on('oMenu',()=>{if(performance.now()-overAt>(HUD.touch?350:650)){Sfx.back();goTitle()}});
   on('gBack',()=>{Sfx.back();goTitle()});on('gPrev',()=>garageMove(-1));on('gNext',()=>garageMove(1));on('gUse',garageUse);
   $('gPaint').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;Save.paint[Gcar]=+b.dataset.k;saveNow();Sfx.ui();garageFill()});
   on('sPrev',()=>pickStart(-1));on('sNext',()=>pickStart(1));on('gEdit',()=>{Sfx.ui();editOpen(true)});on('eBack',()=>{Sfx.back();editOpen(false)});$('gForm').addEventListener('submit',e=>{e.preventDefault();editSave()});$('gForm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editOpen(false);$('gEdit').focus({preventScroll:true})}});
