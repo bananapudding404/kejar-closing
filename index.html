@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
 .wisata p{padding:calc(var(--u)*5) 0;line-height:1.15}.wisata b{display:block;font-size:calc(var(--u)*12);margin-top:calc(var(--u)*1.5);white-space:nowrap}
 .rute{grid-column:1/-1;display:grid;justify-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*6) calc(var(--u)*5)}.wisata .rute{line-height:1.1}
 #sMap{display:block;width:calc(var(--u)*152);max-width:100%;height:calc(var(--u)*21);image-rendering:pixelated;cursor:pointer;touch-action:manipulation}#sNextUp{font-size:calc(var(--t)*10);color:#ffe0b0;white-space:nowrap}
-.wisata button{align-self:stretch;width:calc(44px + var(--u)*3);display:grid;place-items:center}.wisata svg{width:22px;height:20px;display:block}
+#sNext{justify-self:end}.wisata button{align-self:stretch;width:calc(44px + var(--u)*3);display:grid;place-items:center}.wisata svg{width:22px;height:20px;display:block}
 .wisata button:focus-visible{color:var(--malam);background:linear-gradient(#ffd23f,#ffd23f) center/34px 34px no-repeat}@media(hover:hover){.wisata button:hover{color:#ffd23f}.wisata button:focus-visible:hover{color:var(--malam)}}
 #title .led{padding:calc(var(--t)*5) calc(var(--t)*9);display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(var(--t)*12)}
 #title footer{grid-row:5;text-align:center;display:grid;justify-items:center;gap:6px;text-shadow:var(--t) var(--t) 0 var(--malam),0 var(--t) 0 var(--malam),var(--t) 0 0 var(--malam)}#title footer p{max-width:44ch}
@@ -104,8 +104,8 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
 @media(prefers-reduced-motion:reduce){.pad.rdy{animation:none}}
 .pad b{font:calc(var(--t)*10)/1 'Rambu Kecil',ui-monospace,monospace}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-aspect-ratio:21/20) and (min-width:620px) and (max-height:480px){.wisata{grid-template-columns:auto calc(var(--u)*91) auto auto;min-height:max(56px,calc(var(--u)*33))}.rute{grid-column:auto;padding:0 calc(var(--u)*7) 0 0;gap:0}}
 @media(min-aspect-ratio:21/20) and (min-width:620px){
- .wisata{grid-template-columns:auto calc(var(--u)*91) auto auto;min-height:max(56px,calc(var(--u)*33))}.rute{grid-column:auto;padding:0 calc(var(--u)*7) 0 0;gap:0}
  #garage{grid-template-columns:1fr minmax(0,46%);grid-template-rows:auto 1fr}#garage .bar{grid-column:1/-1}#garage .nota{align-self:center;max-height:100%;overflow-y:auto;max-width:460px}
  #logo{margin-top:0;width:min(60vw,calc(var(--u)*140))}
  #over .nota{padding-block:calc(var(--u)*7) calc(var(--u)*5);gap:calc(var(--u)*3)}#over{align-content:safe center}
@@ -517,7 +517,7 @@ function paintWorldTiles(){
   board('b_bangkai',0x7a4a28,0x4a2a14,[['BUNGA BANGKAI',8,0xffffff,'L'],['LAGI MEKAR',22,0xff9ad8,'L'],['TAHAN NAPAS',36,0xffe0b0]]);
   board('b_hujan',0x4a7a9c,0x1f3a5a,[['KOTA HUJAN',8,0xffffff,'L'],['CUCI MOBIL',22,0xffe14a,'L'],['PERCUMA',36,0xffffff]]);
   gantry('g_tol',['↑ TOL JAGORAWI','← CIAWI']);gantry('g_rest',['← REST AREA','↑ JAKARTA']);gantry('g_simatupang',['← SIMATUPANG','↑ CAWANG']);gantry('g_keluar',['← FATMAWATI','↑ LB BULUS']);gantry('g_blokm',['↑ BLOK M','← GANDARIA']);gantry('g_csw',['↑ CSW','→ TRUNOJOYO']);gantry('g_simpang',['→ BLOK M','↑ LB BULUS']);
-  vms('v_19','REST AREA 300 M','NGECAS SAMPE PENUH');vms('v_20','TOL JAGORAWI','JANGAN MEREM');vms('v_21','LEBAK BULUS PADAT','KELUAR FATMAWATI');vms('v_22','FATMAWATI','NENGOK ATAS ADA MRT');vms('v_24','CSW','TRANSIT JANGAN NYASAR');
+  vms('v_19','REST AREA 300 M','SPKLU TERAKHIR DI TOL');vms('v_20','TOL JAGORAWI','JANGAN MEREM');vms('v_21','LEBAK BULUS PADAT','KELUAR FATMAWATI');vms('v_22','FATMAWATI','NENGOK ATAS ADA MRT');vms('v_24','CSW','TRANSIT JANGAN NYASAR');
   board('b_rest',0x1f7fc4,0x0e3f7c,[['REST AREA',7,0xffffff,'L'],['KM 21',20,0xffe14a,'L'],['KE KIRI, 200 M LAGI',36,0xcfe8ff]]);
   board('b_ngantuk',0xffd23f,0xe88a1c,[['NGANTUK?',8,0x2a1b0a,'L'],['MINGGIR',22,0x9c1f24,'L'],['JANGAN NYETIR MEREM',36,0x4a2f10]]);
   board('b_pameran',0xe8452c,0x8f1a22,[['PAMERAN',7,0xffffff,'L'],['REST AREA',20,0xffe14a,'L'],['TARGET: 3 SPK',36,0xffc9b0]]);
@@ -3278,7 +3278,9 @@ const RSC=17120,diRest=()=>{const q=mod(R.s,LAP);return q>RA0+30&&q<RI1+8&&R.x<R
 const masuk=()=>{const q=mod(R.s,LAP);return q>17150&&q<RA3+10&&R.x<ROAD_L-.4}; // about to join the toll road again: whoever drives in the left lane makes room
 // stretches where the edge walks you along instead of scraping you: the nose and the end of the rest area, the way into Blok M
 const halus=s=>{const q=mod(s,LAP);return q>RI0-34&&q<RI0+28||q>RI1-8&&q<RA3+14||q>RP0-10&&q<RP1+20||q>BM0-110&&q<BM0+24};
-const cas=s=>{const q=mod(s,LAP);if(q>PU2&&q<PU1)for(const [a,b] of [[SZ-74,SZ+24],[GJ-70,SING[4]+14],[SING[4]+20,JRP[2]+16],[SPN-62,SPN+40]])if(q>a&&q<b)return s+b-q;if(q<PU1-60)return s;for(const [a,b] of [[GTL-74,GTL+24],[16920,17360],[18110,18650]])if(q>a&&q<b)return s+b-q;return s}; // keeps chargers clear of the gate, the rest area and the crossing
+const cas=s=>{const q=mod(s,LAP);if(q>PU2&&q<PU1)for(const [a,b] of [[SZ-74,SZ+24],[GJ-70,SING[4]+14],[SING[4]+20,JRP[2]+16],[SPN-62,SPN+40]])if(q>a&&q<b)return s+b-q;if(q>OW0-150&&q<OW2+40)return s+OW2+40-q;if(q<GTL-140||q>18650)return s;return s-q+(q<RSC-200&&R.s<s-q+GTL-200?GTL-140:18650)}; // the toll road has no charger but the one at the rest area, and the one-way stretch has its own
+// the charger of the one-way stretch: always there, always on the far side
+const OWC=OW0+190,owJ=l=>{if(!R.owk||R.owk[0]!==l)R.owk=[l,R.rng.b(.5)?3:2];return R.owk[1]};
 const DIFF=()=>1-Math.exp(-R.dist/4300);
 
 // ---------- traffic
@@ -3324,7 +3326,7 @@ function spawnRows(){const r=R.rng,D=DIFF();
     while(lanes.length>cnt)lanes.splice(floor(r()*lanes.length),1);
     for(const l of lanes){const k=kindFor(z,l,D);spawn(k,s+r.r(-5,5),LANEX[l]+r.r(-.25,.25),z==='scbd'&&(k==='mpv'||k==='suv')&&r.b(.6)?{lane:l,paint:r.p(P_LOB)}:{lane:l,...gaya(k,z)})}
     if(r.b((.30+.35*D)*(z==='bsd'?.25:z==='kebun'?.45:tolQ(mod(s,LAP))?0:1))){const m=r.i(1,D>.5?3:2);for(let i=0;i<m;i++)z==='kebun'?spawn('sepeda',s+r.r(9,24),r.p(LINES)+r.r(-.2,.2),{lane:-1,v:r.r(8.6,10),turned:1}):spawn(r.p(['motor','ojol','ojol','paket']),s+r.r(9,24),(nar?r.p(CELAH):r.p(LINES))+r.r(-.2,.2),{lane:-1})}
-    {const q=mod(s,LAP);if(q>OW0+70&&q<OW1-170&&r.b(.6))spawn(r.p(['mpv','bus','suv','pickup','mpv','angkot']),s+r.r(-6,6),MED_R+LW*(r.i(0,4)+.5)+r.r(-.2,.2),{lane:-2,rt:1,turned:1})}
+    {const q=mod(s,LAP);if(q>OW0+70&&q<OW1-170&&r.b(.6))spawn(r.p(['mpv','bus','suv','pickup','mpv','angkot']),s+r.r(-6,6),MED_R+LW*((k=>q>OWC-130&&q<OWC+70&&k===owJ(s-q)?(k+2)%5:k)(r.i(0,4))+.5)+r.r(-.2,.2),{lane:-2,rt:1,turned:1})}
     const rel=max(9,(STATS[R.car].v0+(STATS[R.car].vm-STATS[R.car].v0)*(1-Math.exp(-R.dist/2600)))*(sela(s)?laju(s):1)-12*(sela(s)?cepat(s):1));
     R.nextRow=s+max(25,rel*lerp(1.65,1.02,D)*r.r(.85,1.25))*(z==='kebun'?2.05:z==='safari'?1.22:z==='puncak'||z==='bsd'?1.25:z==='jagorawi'?1.42:z==='fatmawati'?hi-lo<2?1.5:1.2:nar?1.12:sela(s)?1.14:1)+(cnt===3?9:0)}}
 // ---------- SCBD: a car waits at the kerb with its indicator on, then turns out into the outer lane. Never without warning, never too late to dodge
@@ -3459,13 +3461,15 @@ function spawnThings(){const r=R.rng;
   {const e=R.s+285,l=floor(e/LAP)*LAP;if(e-l>LOBS[0][0]&&e-l<SC1+80)for(const [a,d] of LOBS){const p=l+a;if(p<=R.nextLob||p>e)continue;R.nextLob=p;if(r.b(R.dist<150?.3:.42+.2*DIFF())&&!R.cars.some(c=>c.lob&&abs(c.s-p)<9))lobbyCar(p,d)}}
   // parked cars that are real, one or two in every block of Blok M
   {const e=R.s+285,l=floor(e/LAP)*LAP,q=e-l;if(q>BM0&&q<BM1+80)for(let q0=BM0+20;q0<BM1-40;q0+=CHL)for(const [k,d] of hidup(q0).slice().sort((a,b)=>a[0]-b[0])){const p=l+q0+PKS(k);if(p<=R.nextPrk||p>e)continue;R.nextPrk=p;parkirCar(p,d)}
+    // the one on the far side of Puncak, with a trail of orders that leads over to it
+    if(q>OWC-10&&q<OW1&&R.owL!==l&&!R.pv){R.owL=l;const p=l+OWC,x=MED_R+LW*(owJ(l)+.5);if(p>R.s+20){thing('plug',p,x,{len:56,ow:1,got:0});for(let i=0;i<13;i++)thing('spk',p-150+i*11.5,lerp(8.2,x,smooth(i/11)));for(let i=0;i<4;i++)thing('spk',p+10+i*12,x)}}
     // the charger of the rest area, and a trail of orders that leads in and out of it
-    if(q>RSC-30&&q<RI1&&R.rsL!==l){R.rsL=l;const p=l+RSC;if(p>R.s+20){thing('plug',p,-16.4,{len:42,rest:1,got:0});for(let i=0;i<10;i++){const s=p-66+i*6.4;thing('spk',s,lerp(-9.4,-16.4,smooth((s-p+74)/46)))}for(let i=0;i<8;i++)thing('spk',p+50+i*7.5,-16.4)}}}
+    if(q>RSC-30&&q<RSC+290&&R.rsL!==l){R.rsL=l;const p=l+RSC;if(p>R.s+20){thing('plug',p,-16.4,{len:42,rest:1,got:0});for(let i=0;i<10;i++){const s=p-66+i*6.4;thing('spk',s,lerp(-9.4,-16.4,smooth((s-p+74)/46)))}for(let i=0;i<8;i++)thing('spk',p+50+i*7.5,-16.4)}}}
   while(R.nextSpk<R.s+280){const s=R.nextSpk,m=hasBusway(s)?3:4;let a=r.i(0,m),b=clamp(a+r.i(-1,1),0,m);const kk=sela(s)?lajur2(s,45):0,rp=kk?rapat(s+20)-(sempit(s)?.06:0):1;if(kk){a=clamp(a,kk[0],kk[1]);b=clamp(b,kk[0],kk[1])}const n=r.i(5,8);for(let i=0;i<n;i++)thing('spk',s+i*5.5,lerp(LANEX[a],LANEX[b],smooth(i/(n-1)))*rp);R.nextSpk=s+n*5.5+r.r(45,95);
     const q=mod(s,LAP);if(inHall(q)){const c=(a+2+r.i(0,1))%5;for(let i=0;i<n;i++)thing('spk',s+i*5.5,LANEX[c]);R.nextSpk=s+n*5.5+r.r(8,24)}
     // the far side of a one-way road is lined with orders
     else if(q>OW0+20&&q<OW1-50){for(const k of [0,1]){const l=r.i(0,4),e=clamp(l+r.i(-1,1),0,4);for(let i=0;i<7;i++)thing('spk',s+i*5.5+k*11,MED_R+LW*(lerp(l,e,smooth(i/6))+.5))}R.nextSpk=s+n*5.5+r.r(16,40)}}
-  while(R.nextPlug<R.s+320){let s=cas(R.nextPlug);const nl=sempit(s)||sempit(s+60),l=clamp(R.free+r.i(-1,1),nl?1:0,3);const px=LANEX[l]*(nl?.68:1);thing('plug',s,px,{len:56,lane:l,got:0});for(let i=0;i<4;i++)thing('spk',s+10+i*12,px);R.nextPlug=s+r.r(560,760)}
+  while(cas(R.nextPlug)<R.s+320){let s=cas(R.nextPlug);const nl=sempit(s)||sempit(s+60),l=clamp(R.free+r.i(-1,1),nl?1:0,3);const px=LANEX[l]*(nl?.68:1);thing('plug',s,px,{len:56,lane:l,got:0});for(let i=0;i<4;i++)thing('spk',s+10+i*12,px);R.nextPlug=s+r.r(560,760)}
   while(R.nextHole<R.s+280){const s=R.nextHole,Z=zoneAt(s).id,hl=inHall(mod(s,LAP));if(hl){const x=LANEX[r.i(0,4)];for(let i=0;i<3;i++)thing('cone',s+i*2.2,x+r.r(-.4,.4),{m:'antre'})}else if(inKebun(s)){const k=r();if(k<.42)biawak(s,'rusa');else if(k<.62)thing('puddle',s,LANEX[r.i(0,3)]+r.r(-.6,.6))}else if(Z==='bogor'&&r.b(.5))thing('puddle',s,LANEX[r.i(0,3)]+r.r(-.6,.6));else if(Z==='puncak'&&r.b(.4))biawak(s,'monyet');else if(Z==='safari'){const q=mod(s,LAP);if(q<SZ-60||q>SZ+30&&q<GJ-40||q>JRP[2]+20&&q<SG1)if(r.b(.6))biawak(s,'rusa')}else if(Z==='ui'&&r.b(.55))biawak(s);else if(Z==='soetta'&&r.b(.6))thing('koper',s,LANEX[r.i(0,3)]+r.r(-.6,.6),{m:'koper'+r.i(1,3),yaw:r.r(-.6,.6)});else if(Z==='jagorawi'&&r.b(.62))thing('koper',s,LANEX[r.i(0,3)]+r.r(-.8,.8),{m:'ban',yaw:r.r(-1.4,1.4)});else if(sela(s)&&lajur2(s-20)[1]-lajur2(s-20)[0]<2){}else if(sempit(s)){if(r.b(.6))biawak(s,'kucing');else if(ENV.wet>.4)thing('puddle',s,LANEX[r.i(1,3)]+r.r(-.6,.6))}else if(Z==='scbd'){if(ENV.wet>.4)thing('puddle',s,LANEX[r.i(0,4)]+r.r(-.6,.6))}else if(!isUp(s))thing(ENV.wet>.4&&r.b(.6)?'puddle':'hole',s,LANEX[r.i(0,3)]+r.r(-.6,.6));R.nextHole=s+r.r(110,240)*(1.3-.6*DIFF())*(ENV.wet>.4?.55:1)}
   while(R.nextBus<R.s+300){if(hasBusway(R.nextBus)&&hasBusway(R.nextBus+60))spawn('busway',R.nextBus,LANEX[4],{lane:4,v:10});R.nextBus+=r.r(95,190)}
   while(R.nextOpp<R.s+330){const oq=mod(R.nextOpp,LAP);if(oq>OW0-60&&oq<OW2+16){R.nextOpp+=OW2+16-oq;continue}if(oq>18130&&oq<BM1-30){R.nextOpp+=BM1-30-oq;continue}const l=r.i(0,4),Z=zoneAt(R.nextOpp).id,k=l===0&&(hasBusway(R.nextOpp)||isFly(R.nextOpp))?'busway':Z==='ui'?r.p(['mpv','bikun','suv','motor','ojol','mpv','bikun']):Z==='soetta'?r.p(['taxi','bband','mpv','suv','taxi','boks']):Z==='priok'?r.p(['trailer1','trailer2','truk1','boks','trailer3','mpv','suv','trailer4']):Z==='bsd'||Z==='scbd'?r.p(['mpv','suv','taxi','suv','mpv','boks']):Z==='jagorawi'?r.p(['mpv','suv','akap','truk1','boks','suv','mpv','taxi','truk3']):Z==='safari'?r.p(['mpv','suv','bus','taxi']):Z==='bogor'?r.p(['angkot','angkot','mpv','motor','suv','angkot','ojol','pickup']):Z==='puncak'?r.p(['mpv','suv','bus','mpv','motor','ojol','angkot','suv']):r.p(['mpv','suv','taxi','mpv','pickup','ojol','motor','boks','bus','truk1']),b=k.replace(/\d$/,'');R.opp.push({k,b,s:R.nextOpp,x:MED_R+LW*(l+.5),v:-r.r(12,17)*(sela(R.nextOpp)?cepat(R.nextOpp):1),L:TRAF[b].L,W:TRAF[b].W,paint:b==='bikun'?P_BIKUN:b==='bband'?P_BBAND:b==='taxi'?r.p(P_TAXI):b==='busway'?r.p(P_BW):b==='bus'?r.p(P_BUS):b==='ojol'?P_JKT[0]:b==='angkot'?Z==='bogor'?IJO:r.p(P_ANGKOT):b==='trailer'?r.p(P_TR):r.p(PAINTS)});R.nextOpp+=r.r(16,46)}}
@@ -3763,7 +3767,7 @@ function jogetCar(c,dt){const ds=c.s-R.s,on=R.joget>0&&ds>-14&&ds<170;c.jg=damp(
   c.haz=false;c.lcT=undefined;c.blink=0;c.sein=0;c.turned=1;c.jam=0;
   if(ds>8&&ds<52&&!R.over){const need=STATS[R.car].hw+c.W/2+.62,[lo,hi]=halfOf(c.x,6.9);if(abs(c.tx-R.x)<need){const d=c.x>=R.x?1:-1;for(const k of [d,-d]){const tx=R.x+k*need;if(tx>lo&&tx<hi&&free2(c,tx)){c.tx=tx;c.yield=1;break}}}}
   return c.moto?11:8.4}
-function sawer(c,n){R.spk+=n;R.got=(R.got||0)+n;for(let i=0;i<n+2;i++)R.saw.push({t:-i*.055,c,s:c.s,x:c.x,h:1.4+Math.random(),w:(Math.random()-.5)*2.4});Ev.push('sawer',{n})}
+function sawer(c,n){R.spk+=n;R.got=(R.got||0)+n;for(let i=0;i<n+(tiny()?2:0);i++)R.saw.push({t:-i*.055,c,s:c.s,x:c.x,h:1.4+Math.random(),w:(Math.random()-.5)*2.4});Ev.push('sawer',{n})}
 
 // ---------- Ciut. For a few seconds the Racco is a toy: thin enough for the gap between two cars, low enough for the space under a truck,
 // and light enough to bounce off whatever it runs into. Growing back it needs its room again, and takes it
@@ -3847,9 +3851,9 @@ function chaseCam(dt){const q=inv(.65,1.6,G.h/G.w),por=G.h>G.w,c=CamS,boost=R.bo
   setCam(_a.x+Math.cos(_a.th)*jx,ey+jy,_a.z+Math.sin(_a.th)*jx,_b.x,_b.y+lerp(por?.9:1.15-1.25*c.up,.34,mk)+c.lift*.5,_b.z,pvFov(c.fov),c.calm?0:-R.vx*.0022)}
 // attract mode: a few fixed ideas, cut every few seconds
 const SHOTS=[{d:9,h:2.4,a:.0,look:9,fov:56},{d:7.5,h:1.0,a:2.55,look:0,fov:52},{d:6.2,h:1.1,a:1.2,look:0,fov:58},{d:11,h:4.6,a:-.35,look:5,fov:54},{d:7.8,h:.7,a:-2.3,look:0,fov:50}];
-function titleCam(dt){const c=CamS,por=G.h>G.w;c.t+=dt;if(c.t>7){c.t=0;c.shot=(c.shot+1)%SHOTS.length}const S=SHOTS[c.shot],k=c.t/7;if(state==='title'&&(c.mt=(c.mt||0)-dt)<=0){c.mt=.5;const a=$('title').querySelector('.under').getBoundingClientRect().bottom,b=$('title').querySelector('footer').getBoundingClientRect().top;c.my=clamp((a+b)/innerHeight-1,.34,.62)}c.x=damp(c.x,R.x,6,dt);
+function titleCam(dt){const c=CamS,por=G.h>G.w;c.t+=dt;if(c.t>7){c.t=0;c.shot=(c.shot+1)%SHOTS.length}const S=SHOTS[c.shot],k=c.t/7;if(state==='title'&&(c.mt=(c.mt||0)-dt)<=0){c.mt=.5;const T=$('title'),Y=k=>T.querySelector(k).getBoundingClientRect(),a=Y('.under').bottom,b=Y('footer').top;c.mx=b-a<innerHeight*.2&&innerWidth>innerHeight*1.35&&innerHeight>480?1:0;c.my=clamp(((c.mx?Y('.wisata').bottom:a)+b)/innerHeight-1,.34,.62)}c.x=damp(c.x,R.x,6,dt);
   Path.pt(R.s,c.x,_b);const th=_b.th+S.a+(k-.5)*.22,d=S.d*(por?1.12:1),x=_b.x-Math.sin(th)*d,z=_b.z+Math.cos(th)*d;Path.pt(R.s-Math.cos(S.a)*d,0,_a);
-  const la=S.look?Path.pt(R.s+S.look,c.x*.8,_a):_b;Cam.ox=0;Cam.oy=por?-.42:-(c.my||.4)+(S.look?.22:0);
+  const la=S.look?Path.pt(R.s+S.look,c.x*.8,_a):_b;Cam.ox=por?0:(S.look?-.24:-.48)*(c.mx||0);Cam.oy=por?-.42:-(c.my||.4)+(S.look?.22:0);
   setCam(x,max(_b.y,roadY(R.s-Math.cos(S.a)*d))+S.h,z,la.x,la.y+(S.look?1:.55),la.z,S.fov+(por?20:4))}
 
 const _it=[],NOJ={x:0,y:0,r:0,w:0};
@@ -3964,7 +3968,7 @@ function drawRun(dt){fxReset();_it.length=0;const e=ENV,night=e.night,ph=R.s*.05
   if(R.joget>0){const on=R.joget>1.2||(GT*7%1)<.55?1:.25,b=(R.jt*JBPM/60)%1,C=[0xff3a8a,0xffc21a,0x2fd0ff,0x9a5aff,0x5aff8a],n=floor(R.jt*JBPM/60);for(let i=0;i<7;i++)ground(FX.add,R.s-3+i*9,4.6*Math.sin(GT*2.1+i*1.9),3.2,4.6,'pool',C[(i+n)%5],(.44-i*.035)*on,.05);
     for(let i=0;i<2;i++){const u=(b+i*.5)%1;spr(FX.add,p.x,y+CAR[id].H+.25,p.z,.5+u*2.6,'ringfx',C[(n+i)%5],(1-u)*.6*on,.4+u*1.7)}}
   for(const c of R.cars)if((c.jg||0)>.3&&c.s-R.s<110&&!c.ko){const u=(GT*.75+c.wob*.37)%1,o=Path.pt(c.s,c.x+.5*Math.sin(GT*4+c.wob),_a);spr(FX.solid,o.x,o.y+(ROOF[c.b]||1.6)+.35+u*1.7,o.z,.26*c.jg*(1-u*.35),'not',[0xff6ab0,0xffe14a,0x6ae0ff][floor(c.wob*7)%3],1,.35*c.jg*(1-u*.35),.25*Math.sin(GT*5+c.wob))}
-  for(const w of R.saw)if(w.t>0){const u=w.t/.55,s=lerp(max(w.s,R.s-(G.h>G.w?4.2:2.4)),R.s+.4,u),o=Path.pt(s,lerp(w.x,R.x,u)+w.w*u*(1-u),_a);spr(FX.solid,o.x,o.y+lerp(w.h,.9,u)+5.6*u*(1-u),o.z,.30,'spk',0xffffff,1,.41,Math.sin(w.t*16+w.w)*.6)}
+  for(const w of R.saw)if(w.t>0){const u=w.t/.55,s=lerp(max(w.s,R.s-(G.h>G.w?4.2:2.4)),R.s+.4,u),o=Path.pt(s,lerp(w.x,R.x,u)+w.w*u*(1-u),_a);spr(FX.solid,o.x,o.y+lerp(w.h,.9,u)+5.6*u*(1-u),o.z,tiny()?.30:.24,'spk',0xffffff,1,tiny()?.41:.33,Math.sin(w.t*16+w.w)*.6)}
   // Drone: the lit line, the drone and its beam
   if(R.drone){const D=R.drone,k=min(1,D.t*3,(DRT-D.t)*3),c=D.in?0x1fe08c:(GT*6%1)<.5?0xffc81a:0xff7a1a,P=(o,w)=>[o.x+o.c*w-Cam.x,o.y+.07-Cam.y,-(o.z+o.n*w-Cam.z)],row=(a,b,f,g)=>{const [p,q]=f(a),[u,v]=f(b);FX.alpha.quad(P(a,p),P(a,q),P(b,v),P(b,u),TILES.lamp.r,0,0,1,1,c,1,1,g*255)};let a=null;const end=min(D.s+6,D.s0+(D.P.length-1)*DSTEP);
     for(let s=R.s+1.5;s<end;s+=3){const x=lineX(s),o=Path.pt(s,x,{}),[l,r]=laneEdge(s,x);o.c=Math.cos(o.th);o.n=Math.sin(o.th);o.l=l-x;o.r=r-x;if(a){const f=k*(1-.4*(s-R.s)/60);row(a,o,o=>[o.l,o.r],f*.27);row(a,o,o=>[o.l,o.l+.2],f*.95);row(a,o,o=>[o.r-.2,o.r],f*.95)}a=o}
@@ -4087,6 +4091,7 @@ const ST={ // f font, s scale, c colours top to bottom, o outline, sh slant
  txt:{f:'S',s:1,c:[0xffffff,0xffffff],o:0x1b1030},
  red:{f:'L',s:1,c:[0xffffff,0xff5a4a],o:0x3a0a10},
  mint:{f:'L',s:1,c:[0xffffff,0x6affb0],o:0x06301e},
+ popS:{f:'S',s:1,c:[0xffffff,0xffd84a],o:0x2a1236},popbS:{f:'S',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a},mintS:{f:'S',s:1,c:[0xffffff,0x6affb0],o:0x06301e},redS:{f:'S',s:1,c:[0xffffff,0xff5a4a],o:0x3a0a10},
  amber:{f:'L',s:1,c:[0xffb02a,0xffa21f]},amberS:{f:'S',s:1,c:[0xffa21f,0xffa21f]},
  pop:{f:'L',s:1,c:[0xffffff,0xffd84a],o:0x2a1236,sh:.22},pop2:{f:'L',s:2,c:[0xfff4b0,0xff7a3a],o:0x3a0a22,sh:.22},cnt:{f:'L',s:2,c:[0xffffff,0x58ecff],o:0x0a2038,sh:.22},popb:{f:'L',s:1,c:[0xffffff,0x8fe6ff],o:0x10203a,sh:.22}};
 // ---- combo words. Every step has a colour of its own, cool to hot, and the number beside the score wears the same one.
@@ -4115,7 +4120,8 @@ function vmsPanel(g,cx,y,a,b,k=1){const w=max(tw(a,ST.amber),b?tw(b,ST.amberS):0
 function say(a,b,t=2.4,pr=0){if(HUD.queue.length<3)HUD.queue.push({a,b,t,pr})}
 const tiny=()=>HUD.touch||G.h>G.w; // phones, and any window that is taller than wide
 const popY=p=>p.y+p.vy*(1-Math.pow(1-min(1,p.t/p.life*1.4),2));
-function pop(text,st,o={}){const p={text,st,t:0,life:o.life||.95,x:o.x,y:o.y,vy:o.vy??-26};
+// on a laptop everything but the combo and the countdown comes in the small letters
+function pop(text,st,o={}){if(!o.big&&!tiny())st=ST[st.id+'S']||st;const p={text,st,t:0,life:o.life||.95,x:o.x,y:o.y,vy:o.vy??-26};
   if(HUD.pops.some(q=>q.text===text&&q.t<.55&&text[0]!=='+'&&abs(q.x-p.x)<30))return; // say it once on each side
   if((tiny()||R.eye>0||R.joget>0)&&!o.big){p.vy*=.35;p.life*=.85;const w=tw(text,st);for(let k=0;k<4;k++){const q=HUD.pops.find(q=>!q.big&&abs(popY(q)-p.y)<11&&abs(q.x-p.x)<(tw(q.text,q.st)+w)/2+2);if(!q)break;p.y=popY(q)+12}}
   if(o.big){p.big=1;p.kick=o.kick;HUD.pops=HUD.pops.filter(q=>!(q.kick&&p.kick))}HUD.pops.push(p);if(HUD.pops.length>(tiny()?5:7))HUD.pops.shift()}
@@ -4439,7 +4445,7 @@ function uiRefresh(){const pad=Save.ctl==='pad';document.body.dataset.ctl=pad?'p
 function goTitle(){setState('title');demoN=-1;demoStart();uiRefresh()}
 // attract mode shows the chosen starting point first, then tours the city
 const DEMO=[[2330,900],[19680,4900],[900,2900],[15600,900],[18920,1500],[17080,2500],[13860,11000],[3800,4700],[12600,12300],[10470,4700],[9640,4400],[4330,2700],[5800,2900],[7520,4400],[60,200],[15960,1500],[3200,700],[7030,2600],[14180,1700],[5060,300],[12780,11900],[1240,4800],[1640,3000],[7900,5200],[9900,900],[3140,7400],[4990,12000],[8370,1700],[10940,11300],[6200,4300],[8900,2500],[11220,2300]];let demoN=-1;
-const startOf=id=>{let t=STARTS.find(q=>q[0]===id)||STARTS[0];if(t[2]===undefined){t=STARTS[floor(Math.random()*(STARTS.length-1))];return{t,s:t[2],d:Math.random()*4*DAY}}const s=Save.at??t[2];return{t,s,d:t[3]+s-t[2]}};
+const startOf=id=>{let t=STARTS.find(q=>q[0]===id)||STARTS[0];if(t[2]===undefined){t=STARTS[floor(Math.random()*(STARTS.length-1))];return{t,s:t[2],d:Math.random()*4*DAY}}let s=Save.at??t[2];if(s>RA0-140&&s<RI1)s=RA0-140;return{t,s,d:t[3]+s-t[2]}};
 function demoStart(){let s,d;if(demoN<0){const o=startOf(Save.start);s=o.s+30;d=o.d}else[s,d]=DEMO[demoN%DEMO.length];demoN++;newRun(Save.car,s,true,undefined,d);CamS.shot=0;CamS.t=0;for(let i=0;i<4;i++)World.update(R.s,9)}
 function setStart(i){Save.at=null;Save.start=STARTS[(i+STARTS.length)%STARTS.length][0];saveNow();Sfx.ui();demoN=-1;demoStart();uiRefresh()}
 const pickStart=n=>setStart(STARTS.findIndex(t=>t[0]===Save.start)+n);
@@ -4551,21 +4557,21 @@ const hujan=(n,jauh)=>{for(let i=0;i<n;i++){const u=Math.random()-.5,o=Path.pt(R
 function drain(){bmTick();for(const [t,d] of Ev.list){if(R.demo&&!(R.pv&&PVE[t]))continue;const c=()=>{const o=Path.pt(R.s,R.x,{}),q=project(o.x,o.y+1.6*mini(),o.z)||[G.w/2,G.h*.6];return tiny()?[q[0],q[1]+(G.h>G.w?30:22)]:q};
     if(t==='near'){const q=c(),m=tiny(),sm=m||R.eye>0||R.joget>0,v=d.c;let w=null;
       // now and then the other driver has something to say. If nobody does, the overtake still gets a word of its own
-      if(!R.pv&&Math.random()<(R.eye>0?.06:m?HUD.pops.filter(p=>!p.cmb).length>1?0:.18:.34)){const o2=Path.pt(v.s+1.5,v.x,{});w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z)}
-      const lb=d.sand?R.mini>0?'NYEMPIL!':'SEPIT!':d.tight?sm?'TIPIS!':'TIPIS BANGET!':w&&sm?'':'NGEBALAP!',x=q[0]+d.side*G.w*(sm?.21:.10),y=q[1]-(sm?21:14);
-      if(lb)pop(lb,sm?d.sand||d.tight?ST.lab:ST.txt:d.sand||d.tight?ST.pop:ST.popb,{x,y});pop('+'+ribu(d.pts),ST.pop,{x,y:y+(sm?10:12)});
+      const saw=!m&&R.joget>0;if(!R.pv&&!saw&&Math.random()<(R.eye>0?.06:m?HUD.pops.filter(p=>!p.cmb).length>1?0:.18:.34)){const o2=Path.pt(v.s+1.5,v.x,{});w=project(o2.x,o2.y+(v.moto?2.1:2.4),o2.z)}
+      const lb=saw?'':d.sand?R.mini>0?'NYEMPIL!':'SEPIT!':d.tight?sm?'TIPIS!':'TIPIS BANGET!':w&&sm?'':'NGEBALAP!',x=q[0]+d.side*G.w*(sm?.21:.10),y=q[1]-(sm?21:14);
+      if(lb)pop(lb,sm?d.sand||d.tight?ST.lab:ST.txt:d.sand||d.tight?ST.pop:ST.popb,{x,y});pop('+'+ribu(d.pts),ST.pop,{x,y:y+(sm||!m?10:12)});
       if(w){pop(WOY[floor(Math.random()*WOY.length)],ST.txt,{x:clamp(w[0],24,G.w-24),y:clamp(w[1],G.h*.38,G.h*.72),life:.9,vy:-12});setTimeout(()=>Sfx.tin(.9+Math.random()*.4),90)}
       Sfx.near(R.cb,d.tight);if(!CamS.calm)CamS.fov+=d.tight?3.5:1.8;if(!R.pv)hint('nyelip',['NYELIP TIPIS BIKIN SKOR','KALI LIPAT DAN ISI SKILL'],3.6)}
     else if(t==='spk'){HUD.spkT=.12;Sfx.spk()}
     else if(t==='zone'){say(d.name,d.sub,2.3);HUD.zoneN=(HUD.zoneN||0)+1;if(!d.first){HUD.spkT=.2;pop('+5 SPK',ST.mint,{x:G.w-HUD.safe.r-44,y:HUD.safe.t+72,life:1.3,vy:-10});Sfx.spk()}}
     else if(t==='note')HUD.notes.push(d);
-    else if(t==='oneway'){d===1?say('ONE WAY!','LAJUR KANAN DIBUKA',2.6):say('ONE WAY ABIS','BALIK KE KIRI',2.6);Sfx.oneway(d)}
+    else if(t==='oneway'){d===1?say('ONE WAY!','SPKLU ADA DI KANAN',2.6):say('ONE WAY ABIS','BALIK KE KIRI',2.6);Sfx.oneway(d)}
     else if(t==='drop'){Sfx.drop();cbGone(d)}else if(t==='nope')Sfx.nope();
     else if(t==='slam'){Sfx.slam();flash(.22,'#ffe6b0');if(navigator.vibrate)try{navigator.vibrate([90,30,60])}catch(e){}}
     else if(t==='under'){Sfx.under();const q=c();pop('LEWAT BAWAH!',ST.lab,{x:q[0],y:q[1]-22});pop('+'+ribu(d.pts),ST.pop,{x:q[0],y:q[1]-11})}
     else if(t==='kolong'){Sfx.under();const q=c();pop('LEWAT KOLONG!',ST.lab,{x:q[0],y:q[1]-22});pop('+'+ribu(d.pts),ST.pop,{x:q[0],y:q[1]-11})}
     else if(t==='nongol'){muffle(0);Sfx.nongol();const q=c();pop(d.n?'NUMPANG LEWAT!':'NONGOL!',ST.popb,{x:q[0],y:q[1]-14})}
-    else if(t==='sawer'){HUD.spkT=.16;Sfx.sawer(d.n);const q=c();pop('SAWER +'+d.n+' SPK',ST.mint,{x:q[0],y:q[1]-(tiny()?33:30),vy:-16})}
+    else if(t==='sawer'){HUD.spkT=.16;Sfx.sawer(d.n);const q=c(),m=tiny(),p=!m&&HUD.pops.find(p=>p.saw);if(p){p.n+=d.n;p.text='SAWER +'+p.n+' SPK';p.t=.1;p.x=q[0]}else{pop('SAWER +'+d.n+' SPK',ST.mint,{x:q[0],y:q[1]-(m?33:26),vy:m?-16:0});const z=HUD.pops[HUD.pops.length-1];if(!m&&z&&z.st===ST.mintS){z.saw=1;z.n=d.n;z.life=1.15}}}
     else if(t==='jogetEnd')dangdut(0);
     else if(t==='droneEnd')Sfx.droneEnd();
     else if(t==='peluit'){if(GT-(R.plT||-9)>.9){R.plT=GT;Sfx.peluit()}}
@@ -4610,7 +4616,7 @@ function drain(){bmTick();for(const [t,d] of Ev.list){if(R.demo&&!(R.pv&&PVE[t])
     else if(t==='mogok'){Sfx.mogok()}}
   Ev.list.length=0}
 function coach(){if(R.demo||R.over)return;const T=HUD.touch;if(R.t>.7)hint(T?'ctl_'+Save.ctl:'steer',T?(Save.ctl==='pad'?['PANAH KIRI KANAN: BELOK','PANAH BAWAH: REM']:['TAHAN LAYAR KIRI/KANAN','BUAT BELOK']):['PANAH KIRI KANAN: NYETIR','PANAH BAWAH: REM'],4);
-  for(const t of R.things)if(t.rest&&t.s-R.s<330&&t.s-R.s>120)hint('rest',['KE KIRI: REST AREA','NGECAS SAMPE PENUH'],3.8);
+  for(const t of R.things)if(t.rest&&t.s-R.s<330&&t.s-R.s>120)hint('rest',['KE KIRI: REST AREA','SPKLU TERAKHIR DI TOL'],3.8);
   for(const t of R.things)if(t.k==='hewan'&&t.s-R.s<190&&t.s-R.s>70){if(t.a==='gajah'&&hint('gajah',['GAJAH NYEBRANG NGGAK NENGOK.','AMBIL SISI YANG KOSONG'],3.6))break;if(t.a==='jerapah'&&hint('jerapah',['LEWAT KOLONG JERAPAH,','PAS DI TENGAH, DAPET BONUS'],3.6))break}
   if(R.cb>10)hint('combo_x',['LEWAT ×10, COMBO JALAN TERUS.','YANG TERTINGGI JADI BONUS'],4);
   if(R.bmI===floor(R.s/LAP)&&R.bmO===undefined&&R.s-floor(R.s/LAP)*LAP>BMG+70)hint('blokm',['BAWA COMBO SAMPE UJUNG,','ADA BONUSNYA'],3.6);
