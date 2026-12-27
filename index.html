@@ -41,7 +41,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
 .gantry{position:relative;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:calc(var(--u)*3);width:min(100%,calc(var(--u)*230));align-items:stretch;margin-top:calc(var(--u)*13)}
 .gantry::before{content:"";position:absolute;left:-60vw;right:-60vw;top:calc(var(--u)*-7);height:calc(var(--u)*6);background:repeating-linear-gradient(90deg,#8f9499 0 var(--u),#0000 0 calc(var(--u)*8)),linear-gradient(#a9aeb3 0 calc(var(--u)*1.5),#0000 0 calc(var(--u)*4.5),#7b8086 0)}
 .pole{position:absolute;top:calc(var(--u)*-7);height:120vh;width:calc(var(--u)*4);background:linear-gradient(90deg,#b4b9be 0 25%,#8f9499 0 70%,#5f6469 0)}.pole.a{left:calc(var(--u)*-5)}.pole.b{right:calc(var(--u)*-5)}
-#title .under{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u)*4) calc(var(--u)*6);margin-top:calc(var(--u)*5);position:relative}
+#title .under{display:grid;justify-items:center;gap:calc(var(--u)*4);margin-top:calc(var(--u)*5);position:relative}
 /* rambu cokelat, penunjuk tempat wisata */
 .wisata{--c:#7a431d;background:var(--c);box-shadow:inset 0 0 0 calc(var(--u)*1.5) var(--c),inset 0 0 0 calc(var(--u)*2.5) var(--marka);display:grid;grid-template-columns:auto calc(var(--u)*91) auto;align-items:center;text-align:center;min-height:52px}
 .wisata p{padding:calc(var(--u)*5) 0;line-height:1.15}.wisata b{display:block;font-size:calc(var(--u)*12);margin-top:calc(var(--u)*1.5);white-space:nowrap}
@@ -110,7 +110,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
  #logo{margin-top:0;width:min(60vw,calc(var(--u)*140))}
  #over .nota{padding-block:calc(var(--u)*7) calc(var(--u)*5);gap:calc(var(--u)*3)}#over{align-content:safe center}
 }
-@media(min-aspect-ratio:21/20) and (max-height:480px){#logo{width:min(44vw,calc(var(--u)*130))}.gantry{margin-top:calc(var(--u)*9)}#title footer .fine{display:none}.pad,#bSkill,#bBrake{width:84px;height:84px}#app{--c:70px}#bCL,#bCR{width:70px;height:70px}#dpad{--k:50px}.sign .big{font-size:calc(var(--u)*18)}
+@media(min-aspect-ratio:21/20) and (max-height:480px){#title .under{position:static}#title .led{position:absolute;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);flex-direction:column;align-items:flex-start;min-height:44px}#logo{width:min(44vw,calc(var(--u)*130))}.gantry{margin-top:calc(var(--u)*9)}#title footer .fine{display:none}.pad,#bSkill,#bBrake{width:84px;height:84px}#app{--c:70px}#bCL,#bCR{width:70px;height:70px}#dpad{--k:50px}.sign .big{font-size:calc(var(--u)*18)}
  #board .panel,#board .bar{max-width:680px}#board .panel{padding-block:calc(var(--u)*5);gap:calc(var(--u)*3)}#board h2{font-size:calc(var(--u)*13)}#bList{grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);column-gap:calc(var(--u)*10);gap:calc(var(--t)*2) calc(var(--u)*10)}#bList li{padding-bottom:calc(var(--t)*2)}
  #over .nota{grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*10)}#over dl{column-gap:calc(var(--u)*3)}#over dd{white-space:nowrap}#over{grid-template-columns:minmax(0,640px)}.skor{position:static}#over .stamp{left:66%;top:auto;bottom:calc(var(--u)*8)}#over .gantry{margin-top:calc(var(--u)*9);grid-template-columns:1fr 1.25fr 1fr 1fr}#oMenu{grid-column:auto}#over .sign{min-height:40px;padding-block:calc(var(--u)*3)}}
 @media(max-height:640px) and (max-aspect-ratio:21/20){#title footer .fine{display:none}#logo{margin-top:34px;width:min(76vw,calc(var(--u)*150))}}
@@ -3847,9 +3847,9 @@ function chaseCam(dt){const q=inv(.65,1.6,G.h/G.w),por=G.h>G.w,c=CamS,boost=R.bo
   setCam(_a.x+Math.cos(_a.th)*jx,ey+jy,_a.z+Math.sin(_a.th)*jx,_b.x,_b.y+lerp(por?.9:1.15-1.25*c.up,.34,mk)+c.lift*.5,_b.z,pvFov(c.fov),c.calm?0:-R.vx*.0022)}
 // attract mode: a few fixed ideas, cut every few seconds
 const SHOTS=[{d:9,h:2.4,a:.0,look:9,fov:56},{d:7.5,h:1.0,a:2.55,look:0,fov:52},{d:6.2,h:1.1,a:1.2,look:0,fov:58},{d:11,h:4.6,a:-.35,look:5,fov:54},{d:7.8,h:.7,a:-2.3,look:0,fov:50}];
-function titleCam(dt){const c=CamS,por=G.h>G.w;c.t+=dt;if(c.t>7){c.t=0;c.shot=(c.shot+1)%SHOTS.length}const S=SHOTS[c.shot],k=c.t/7;c.x=damp(c.x,R.x,6,dt);
+function titleCam(dt){const c=CamS,por=G.h>G.w;c.t+=dt;if(c.t>7){c.t=0;c.shot=(c.shot+1)%SHOTS.length}const S=SHOTS[c.shot],k=c.t/7;if(state==='title'&&(c.mt=(c.mt||0)-dt)<=0){c.mt=.5;const a=$('title').querySelector('.under').getBoundingClientRect().bottom,b=$('title').querySelector('footer').getBoundingClientRect().top;c.my=clamp((a+b)/innerHeight-1,.34,.62)}c.x=damp(c.x,R.x,6,dt);
   Path.pt(R.s,c.x,_b);const th=_b.th+S.a+(k-.5)*.22,d=S.d*(por?1.12:1),x=_b.x-Math.sin(th)*d,z=_b.z+Math.cos(th)*d;Path.pt(R.s-Math.cos(S.a)*d,0,_a);
-  const la=S.look?Path.pt(R.s+S.look,c.x*.8,_a):_b;Cam.ox=0;Cam.oy=por?-.42:-.34;
+  const la=S.look?Path.pt(R.s+S.look,c.x*.8,_a):_b;Cam.ox=0;Cam.oy=por?-.42:-(c.my||.4)+(S.look?.22:0);
   setCam(x,max(_b.y,roadY(R.s-Math.cos(S.a)*d))+S.h,z,la.x,la.y+(S.look?1:.55),la.z,S.fov+(por?20:4))}
 
 const _it=[],NOJ={x:0,y:0,r:0,w:0};
