@@ -140,7 +140,7 @@ button,input{font:inherit;color:inherit;border-radius:0}button{border:0;backgrou
    <p class="led"><span>TERBAIK <span id="tBest">0</span></span><span>SPK <span id="tSpk">0</span></span></p>
   </div>
   <footer>
-   <p class="kb">← → nyetir, ↓ rem, spasi skill</p><p class="tc">Kontrol HP: <button id="tCtl" class="ctl" type="button">Tap layar kiri/kanan</button></p>
+   <p class="kb">← → nyetir, ↓ rem, spasi skill</p><p class="tc">Kontrol HP: <span id="tCtlN">tap layar kiri/kanan</span> <button id="tCtl" class="ctl" type="button" aria-label="Ganti kontrol">Ganti</button></p>
    <p class="fine">Game iseng. Nama mobilnya asli, bentuknya karangan.</p>
    <div class="toolrow"><claude-share></claude-share></div>
   </footer>
@@ -4394,13 +4394,13 @@ const STARTS=[['senayan','Senayan',40,40],['scbd','SCBD',736,2700],['rasuna','Ra
 const stopOf=z=>z==='flyover'?'kuningan':z,stopOk=(id,q)=>{const i=ZONES.findIndex(z=>stopOf(z.id)===id);return i>=0&&q>=STARTS.find(t=>t[0]===id)[2]&&q<(i+1<ZONES.length?ZONES[i+1].a:LAP)};
 // the next run goes on from here: a few car lengths back, but never before the starting line of the place
 function lanjut(){if(Save.start==='acak')return;const z=stopOf(zoneAt(R.s).id),t=STARTS.find(q=>q[0]===z);Save.start=z;Save.at=Math.round(max(t[2],mod(R.s,LAP)-clamp(R.s-R.s0,0,45)))}
-const Save={v:2,rev:0,spk:0,tot:0,best:0,far:0,runs:0,car:'pipit',own:{pipit:1},paint:{},names:{},plat:PLAT0,start:'hi',at:null,ctl:'tap',snd:1,mus:1,name:'',seen:{},top:[]};
+const Save={v:3,rev:0,spk:0,tot:0,best:0,far:0,runs:0,car:'pipit',own:{pipit:1},paint:{},names:{},plat:PLAT0,start:'hi',at:null,ctl:'tap',snd:1,mus:1,name:'',seen:{},top:[]};
 const cleanName=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,12),cleanPlat=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,7);
 const carName=id=>Save.names[id]||CAR[id].name;
 function saveLoad(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')saveTake(d)}catch(e){}}
 function saveTake(d){for(const k of ['rev','spk','tot','best','far','runs','snd','mus'])if(Number.isFinite(d[k]))Save[k]=d[k];if(typeof d.name==='string')Save.name=d.name.slice(0,10);if(d.seen&&typeof d.seen==='object')Save.seen={...d.seen};
   const each=(o,fn)=>{if(o&&typeof o==='object')for(const k in o)if(CAR[nid(k)])fn(nid(k),o[k])},own={pipit:1},paint={},names={};each(d.own,(k,v)=>{if(v)own[k]=1});each(d.paint,(k,v)=>{if(Number.isInteger(v))paint[k]=clamp(v,0,CAR[k].paints.length-1)});each(d.names,(k,v)=>{const n=cleanName(v);if(n)names[k]=n});
-  Object.assign(Save,{own,paint,names,plat:cleanPlat(d.plat)||PLAT0});if(STARTS.some(t=>t[0]===d.start)){Save.start=d.start;Save.at=Number.isFinite(d.at)&&stopOk(d.start,d.at)?d.at:null}if(d.ctl==='tap'||d.ctl==='pad')Save.ctl=d.ctl;if(own[nid(d.car)])Save.car=nid(d.car);
+  Object.assign(Save,{own,paint,names,plat:cleanPlat(d.plat)||PLAT0});if(STARTS.some(t=>t[0]===d.start)){Save.start=d.start;Save.at=Number.isFinite(d.at)&&stopOk(d.start,d.at)?d.at:null}if(d.v>=3&&(d.ctl==='tap'||d.ctl==='pad'))Save.ctl=d.ctl;if(own[nid(d.car)])Save.car=nid(d.car);
   if(Array.isArray(d.top))Save.top=d.top.filter(t=>t&&Number.isFinite(t.b)).slice(0,TOPN).map(t=>({...t,c:CAR[nid(t.c)]?nid(t.c):'pipit'}))}
 const saveBody=()=>JSON.parse(JSON.stringify(Save));
 function saveNow(){Save.rev++;try{localStorage.setItem(KEY,JSON.stringify(Save))}catch(e){}Cloud.push()}
@@ -4441,7 +4441,7 @@ const pct=(v,a,b)=>Math.round(lerp(28,100,inv(a,b,v)));
 function show(id){for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id}
 function setState(s){if(s!=='garage')pvClose();state=s;document.body.dataset.state=s;show({title:'title',garage:'garage',board:'board',over:'over',pause:'pause'}[s]||'');musicMood(s==='play'||s==='crash',s==='play'?1.3:.8);if(s!=='play'){Input.l=Input.r=Input.brake=0;touchOff()}
   const f={title:'go',over:'again',pause:'resume',garage:'gUse',board:'bBack'}[s];if(f&&!HUD.touch&&(navigator.userActivation?navigator.userActivation.hasBeenActive:true))setTimeout(()=>{const e=$(f);e&&!e.disabled&&e.focus({preventScroll:true})},s==='over'?700:30)}
-function uiRefresh(){const pad=Save.ctl==='pad';document.body.dataset.ctl=pad?'pad':'tap';HUD.padR=null;$('tCtl').textContent=pad?'Tombol panah':'Tap layar kiri/kanan';$('pCtl').textContent='Kontrol: '+(pad?'Tombol panah':'Tap layar');if(PLATE!==Save.plat)setPlate(Save.plat);{const i=STARTS.findIndex(t=>t[0]===Save.start);$('sName').textContent=STARTS[i][1];$('sLbl').textContent=Save.at===null?'Mulai dari':'Lanjut dari';$('sNextUp').textContent=i<NST?'Abis ini '+STARTS[(i+1)%NST][1]+', '+STARTS[(i+2)%NST][1]:'Dikocok tiap kali gas'}$('tBest').textContent=ribu(Save.best);$('tSpk').textContent=ribu(Save.spk);$('gSpk').textContent=ribu(Save.spk);const s=(id,on,a,b,t)=>{const e=$(id);e.innerHTML=icon(on?a:b);e.setAttribute('aria-pressed',on?'true':'false');e.title=t+(on?': nyala':': mati')};s('tSnd',Save.snd,'snd','sndx','Suara');s('tMus',Save.mus,'mus','musx','Musik');if(state==='garage')garageFill()}
+function uiRefresh(){const pad=Save.ctl==='pad';document.body.dataset.ctl=pad?'pad':'tap';HUD.padR=null;$('tCtlN').textContent=pad?'tombol panah':'tap layar kiri/kanan';$('pCtl').textContent='Kontrol: '+(pad?'Tombol panah':'Tap layar');if(PLATE!==Save.plat)setPlate(Save.plat);{const i=STARTS.findIndex(t=>t[0]===Save.start);$('sName').textContent=STARTS[i][1];$('sLbl').textContent=Save.at===null?'Mulai dari':'Lanjut dari';$('sNextUp').textContent=i<NST?'Abis ini '+STARTS[(i+1)%NST][1]+', '+STARTS[(i+2)%NST][1]:'Dikocok tiap kali gas'}$('tBest').textContent=ribu(Save.best);$('tSpk').textContent=ribu(Save.spk);$('gSpk').textContent=ribu(Save.spk);const s=(id,on,a,b,t)=>{const e=$(id);e.innerHTML=icon(on?a:b);e.setAttribute('aria-pressed',on?'true':'false');e.title=t+(on?': nyala':': mati')};s('tSnd',Save.snd,'snd','sndx','Suara');s('tMus',Save.mus,'mus','musx','Musik');if(state==='garage')garageFill()}
 function goTitle(){setState('title');demoN=-1;demoStart();uiRefresh()}
 // attract mode shows the chosen starting point first, then tours the city
 const DEMO=[[2330,900],[19680,4900],[900,2900],[15600,900],[18920,1500],[17080,2500],[13860,11000],[3800,4700],[12600,12300],[10470,4700],[9640,4400],[4330,2700],[5800,2900],[7520,4400],[60,200],[15960,1500],[3200,700],[7030,2600],[14180,1700],[5060,300],[12780,11900],[1240,4800],[1640,3000],[7900,5200],[9900,900],[3140,7400],[4990,12000],[8370,1700],[10940,11300],[6200,4300],[8900,2500],[11220,2300]];let demoN=-1;
